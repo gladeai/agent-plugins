@@ -13,6 +13,7 @@
 
 ## Stage 1: Proposal
 - [`0002-eve-host-seam`](0002-eve-host-seam.md) — Programmatic host seam with `@eve/core`, `defineHarness` v2, and `definePlatform` *(Epic #1)*
+- [`0004-board-protocols`](0004-board-protocols.md) — Typed multi-agent protocols (`defineProtocol`) over Board: roles, Standard Schema frames, and thread-reduced state machines
 
 ## Stage 0: Ideas (`docs/rfcs/ideas/`)
 - [`declared-skills-metadata`](ideas/declared-skills-metadata.md) — Static declared skills metadata on plugin snapshots and artifacts
