@@ -8,7 +8,13 @@ import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
 
 const packageRoot = fileURLToPath(new URL('..', import.meta.url))
-const entryPoints = ['src/index.ts', 'src/kit/index.ts', 'src/work.ts']
+const entryPoints = [
+  'src/index.ts',
+  'src/kit/index.ts',
+  'src/work.ts',
+  'src/board.ts',
+  'src/collaboration.ts',
+]
 const allowedExternals = new Set([
   '@standard-schema/spec',
   'yaml',

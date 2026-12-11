@@ -7,14 +7,14 @@
     "node": ">=24"
   },
   "scripts": {
-    "build": "pnpm --filter @gladeai/agent-plugins build",
-    "check": "pnpm --filter @gladeai/agent-plugins check",
+    "build": "pnpm -r build",
+    "check": "pnpm -r check",
     "guard:browser": "pnpm --filter @gladeai/agent-plugins guard:browser",
-    "test": "pnpm --filter @gladeai/agent-plugins test",
-    "lint": "pnpm --filter @gladeai/agent-plugins lint",
-    "format:check": "pnpm --filter @gladeai/agent-plugins format:check",
+    "test": "pnpm -r test",
+    "lint": "pnpm -r lint",
+    "format:check": "pnpm -r format:check",
     "qualify": "pnpm --filter @gladeai/agent-plugins qualify",
-    "verify": "pnpm check && pnpm build && pnpm guard:browser && pnpm test && pnpm lint && pnpm format:check && pnpm qualify"
+    "verify": "pnpm build && pnpm check && pnpm guard:browser && pnpm test && pnpm lint && pnpm format:check && pnpm qualify"
   },
   "devDependencies": {
     "release-plan": "^0.18.0"

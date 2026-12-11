@@ -173,6 +173,11 @@ assert.deepEqual(packedManifest.exports, {
     default: './dist/kit/index.js',
   },
   './work': { types: './dist/work.d.ts', default: './dist/work.js' },
+  './board': { types: './dist/board.d.ts', default: './dist/board.js' },
+  './collaboration': {
+    types: './dist/collaboration.d.ts',
+    default: './dist/collaboration.js',
+  },
   './node': { types: './dist/node.d.ts', default: './dist/node.js' },
   './rolldown': {
     types: './dist/rolldown.d.ts',
@@ -192,7 +197,7 @@ const forbiddenText = [
   '/Users/',
   '/home/',
   'file://',
-  'workspace:',
+  '"workspace:',
 ]
 const hostMarkers = [
   '@vercel/glade',

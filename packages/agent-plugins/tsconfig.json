@@ -17,6 +17,8 @@
       "@gladeai/agent-plugins": ["./src/index.ts"],
       "@gladeai/agent-plugins/kit": ["./src/kit/index.ts"],
       "@gladeai/agent-plugins/work": ["./src/work.ts"],
+      "@gladeai/agent-plugins/board": ["./src/board.ts"],
+      "@gladeai/agent-plugins/collaboration": ["./src/collaboration.ts"],
       "@gladeai/agent-plugins/build": ["./src/build.ts"],
       "@gladeai/agent-plugins/node": ["./src/node.ts"],
       "@gladeai/agent-plugins/rolldown": ["./src/rolldown.ts"]
