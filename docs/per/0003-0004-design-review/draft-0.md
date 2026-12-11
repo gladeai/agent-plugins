@@ -23,7 +23,7 @@ The design extends the spirit of `@gladeai/agent-plugins` and Glade's durability
 - **Explicitly out of scope:**
   - Re-implementing a custom message bus, SQLite engine, or lockfile manager when `@vercel/board` already provides them.
   - Putting product-specific workflow state machines (PR verification, incident triage) into the Board server.
-  - Requiring Glade's durable reducer runtime (`vercel-labs/glade/src/durability/`) as a dependency of `@gladeai/agent-plugins`.
+  - Requiring Glade's durable reducer runtime (`src/durability/`) as a dependency of `@gladeai/agent-plugins`.
 
 ---
 
