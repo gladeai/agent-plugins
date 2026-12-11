@@ -1,6 +1,6 @@
 {
   "name": "@gladeai/agent-plugins",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Agent Plugin content loading, package identity, portable operations, work sequences, and Kit declarations",
   "license": "MIT",

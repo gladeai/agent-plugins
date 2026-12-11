@@ -1,0 +1,18 @@
+{
+  "solution": {
+    "@gladeai/agent-plugins": {
+      "impact": "patch",
+      "oldVersion": "0.1.0",
+      "newVersion": "0.1.1",
+      "tagName": "v0.1.1",
+      "constraints": [
+        {
+          "impact": "patch",
+          "reason": "Browser-safe core entrypoints (RFC 0001) and board/collaboration subpaths (RFC 0003 Slice 1)"
+        }
+      ],
+      "pkgJSONPath": "./packages/agent-plugins/package.json"
+    }
+  },
+  "description": "## Release (2026-12-11)\n\n* `@gladeai/agent-plugins` 0.1.1 (patch)\n\n#### :rocket: Enhancement\n* Browser-safe runtime core entrypoints (`node=[]`) using `@noble/hashes`, pure-TS POSIX path helpers, and `Uint8Array`/base64, guarded by `pnpm guard:browser` (RFC 0001).\n* Added `./board` and `./collaboration` subpaths (RFC 0003 Slice 1).\n"
+}
