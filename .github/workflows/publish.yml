@@ -51,6 +51,7 @@ jobs:
         run: |
           pnpm check
           pnpm build
+          pnpm guard:browser
           pnpm test
           pnpm qualify
 
