@@ -1,0 +1,4 @@
+packages:
+  - packages/agent-plugins
+
+linkWorkspacePackages: true

@@ -1,0 +1,21 @@
+{
+  "name": "agent-plugins-monorepo",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.29.2",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "pnpm --filter @gladeai/agent-plugins build",
+    "check": "pnpm --filter @gladeai/agent-plugins check",
+    "test": "pnpm --filter @gladeai/agent-plugins test",
+    "lint": "pnpm --filter @gladeai/agent-plugins lint",
+    "format:check": "pnpm --filter @gladeai/agent-plugins format:check",
+    "qualify": "pnpm --filter @gladeai/agent-plugins qualify",
+    "verify": "pnpm check && pnpm build && pnpm test && pnpm lint && pnpm format:check && pnpm qualify"
+  },
+  "devDependencies": {
+    "release-plan": "^0.18.0"
+  }
+}

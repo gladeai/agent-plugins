@@ -1,0 +1,80 @@
+--- a/package.json
++++ b/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "testing-guidance",
+-  "version": "0.1.0",
++  "version": "0.2.0",
+   "private": true,
+   "type": "module",
+   "engines": {
+--- a/input.ts
++++ b/input.ts
+@@ -11,7 +11,8 @@
+ 
+ // #region testing-input-schema
+ export const testingInputSchema = z.object({
+-  runner: z.enum(['vitest', 'jest', 'both', 'other', 'unknown']),
++  /** The runners the workspace declares; null when its dependencies are unknown. */
++  runners: z.array(z.enum(['vitest', 'jest'])).nullable(),
+   testing: testCapabilitySchema,
+ })
+ // #endregion testing-input-schema
+@@ -26,14 +27,11 @@
+   dependencies: readonly string[] | undefined,
+   testing: TestCapability,
+ ): TestingInput {
+-  let runner: TestingInput['runner'] = 'unknown'
+-  if (dependencies !== undefined) {
+-    const vitest = dependencies.includes('vitest')
+-    const jest = dependencies.includes('jest')
+-    if (vitest && jest) runner = 'both'
+-    else if (vitest) runner = 'vitest'
+-    else if (jest) runner = 'jest'
+-    else runner = 'other'
+-  }
+-  return { runner, testing }
++  const runners =
++    dependencies === undefined
++      ? null
++      : (['vitest', 'jest'] as const).filter((runner) =>
++          dependencies.includes(runner),
++        )
++  return { runners, testing }
+ }
+--- a/plugin.ts
++++ b/plugin.ts
+@@ -9,14 +9,16 @@
+ import testingFiles from './testing.md?agent-files'
+ import testSkillFiles from './skills/add-a-test?agent-files'
+ 
+-const runnerAdvice: Record<TestingInput['runner'], string> = {
+-  vitest: 'This workspace declares Vitest. Follow its existing Vitest tests.',
+-  jest: 'This workspace declares Jest. Follow its existing Jest tests.',
+-  both: 'This workspace declares both Vitest and Jest. Check the relevant package and test script before choosing a runner.',
+-  other:
+-    'This workspace declares neither Vitest nor Jest. Check its test script before choosing a runner.',
+-  unknown:
+-    'Workspace dependencies are unknown. Read package.json before choosing a test runner.',
++function runnerAdvice(runners: TestingInput['runners']): string {
++  if (runners === null)
++    return 'Workspace dependencies are unknown. Read package.json before choosing a test runner.'
++  if (runners.length === 2)
++    return 'This workspace declares both Vitest and Jest. Check the relevant package and test script before choosing a runner.'
++  if (runners[0] === 'vitest')
++    return 'This workspace declares Vitest. Follow its existing Vitest tests.'
++  if (runners[0] === 'jest')
++    return 'This workspace declares Jest. Follow its existing Jest tests.'
++  return 'This workspace declares neither Vitest nor Jest. Check its test script before choosing a runner.'
+ }
+ 
+ function executionAdvice(testing: TestCapability): string {
+@@ -53,7 +55,7 @@
+       text.trimEnd(),
+       // #endregion original-text
+       // #region runner-advice
+-      runnerAdvice[input.runner],
++      runnerAdvice(input.runners),
+       // #endregion runner-advice
+       // #region execution-advice
+       executionAdvice(input.testing),

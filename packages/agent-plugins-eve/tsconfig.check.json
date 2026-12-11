@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true
+  },
+  "include": ["extension/**/*.ts", "test/**/*.ts", "scripts/**/*.ts"],
+  "exclude": ["test/consumer/*-agent"]
+}

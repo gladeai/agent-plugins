@@ -1,0 +1,61 @@
+{
+  "name": "@gladeai/agent-plugins-eve",
+  "version": "0.1.0-alpha.4",
+  "private": true,
+  "type": "module",
+  "description": "Mounts a built Agent Plugin in an eve agent",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=24"
+  },
+  "eve": {
+    "extension": {
+      "source": "./extension",
+      "dist": "./dist/extension"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE.private"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.mjs"
+    },
+    "./tools": {
+      "types": "./dist/tools/index.d.ts",
+      "default": "./dist/tools/index.mjs"
+    },
+    "./types": {
+      "types": "./dist/extension/lib/types.d.ts",
+      "default": "./dist/extension/lib/types.mjs"
+    }
+  },
+  "scripts": {
+    "build": "eve extension build",
+    "check": "tsc -p tsconfig.check.json",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "lint": "oxlint --deny-warnings .",
+    "format:check": "oxfmt --check .",
+    "pack:archives": "node scripts/pack-archives.ts",
+    "qualify": "node scripts/qualify.ts"
+  },
+  "dependencies": {
+    "@gladeai/agent-plugins": "0.1.0"
+  },
+  "peerDependencies": {
+    "eve": "1.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.4",
+    "ai": "7.0.172",
+    "esbuild": "0.24.0",
+    "eve": "1.1.0",
+    "oxfmt": "0.73.0",
+    "oxlint": "1.88.0",
+    "typescript": "5.9.3",
+    "zod": "4.3.6"
+  }
+}

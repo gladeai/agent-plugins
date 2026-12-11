@@ -1,0 +1,8 @@
+# This package installs on its own, apart from the Glade workspace: eve brings
+# its own versions of packages Glade also uses, and resolving the two together
+# changes which copies Glade's runtime gets.
+#
+# @gladeai/agent-plugins is unpublished, so it installs from the archive Glade
+# vendors. The packed package.json keeps the plain version.
+overrides:
+  '@gladeai/agent-plugins': file:../../vendor/agent-plugins/gladeai-agent-plugins-0.1.0-f593fc2c1f5b.tgz
