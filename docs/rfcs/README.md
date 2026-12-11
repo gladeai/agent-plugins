@@ -22,6 +22,10 @@ Deferred to later epics (remaining in [`ideas/`](ideas/)):
 - [`declared-skills-metadata`](ideas/declared-skills-metadata.md)
 - [`glade-durability-peer-adapter`](ideas/glade-durability-peer-adapter.md)
 
+## Next Epic
+
+- [`0003-board-mediation-and-delegation`](0003-board-mediation-and-delegation.md) (`Stage 2: Accepted → Stage 3`) — Portable Board capability (`Provider<Need>`) and Glade cross-agent delegation protocol projected onto `@vercel/board`.
+
 ## Architecture Map
 
 - **Package & Feature Contract:** [`../canon/plugin-interfaces.md`](../canon/plugin-interfaces.md), [`../canon/agent-plugins.md`](../canon/agent-plugins.md), [`../../packages/agent-plugins/README.md`](../../packages/agent-plugins/README.md)
