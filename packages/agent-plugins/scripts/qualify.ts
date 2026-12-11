@@ -157,6 +157,7 @@ assert.ok(
   'keywords metadata is present',
 )
 assert.deepEqual(packedManifest.dependencies, {
+  '@noble/hashes': '2.5.0',
   '@standard-schema/spec': '1.1.0',
   yaml: '2.9.1',
 })
@@ -204,7 +205,7 @@ const hostMarkers = [
   'omniagent',
 ]
 const allowedImport =
-  /^(?:node:[a-z/]+|yaml|@standard-schema\/spec|\.\.?\/(?:[a-z-]+\/)*[a-z-]+\.js)$/
+  /^(?:node:[a-z/]+|yaml|@standard-schema\/spec|@noble\/hashes\/(?:sha2|utils)\.js|\.\.?\/(?:[a-z-]+\/)*[a-z-]+\.js)$/
 // The artifact builder is the one module that loads esbuild, and no other
 // module imports the builder.
 const builder = 'dist/build.js'
@@ -346,6 +347,7 @@ const productionDependencies = Object.entries(installedGraph.dependencies ?? {})
   })
   .sort()
 assert.deepEqual(productionDependencies, [
+  '@noble/hashes@2.5.0',
   '@standard-schema/spec@1.1.0',
   'yaml@2.9.1',
 ])

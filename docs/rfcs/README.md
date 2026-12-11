@@ -11,13 +11,16 @@ ls docs/rfcs/ideas/
 
 ## Current Epic
 
-*Pending initial triage in the new dedicated workspace.*
+**Epic #1 — Cross-Host Feature Proof (`vscode-vercel` + Programmatic `@eve/core`)** *(Target: Fri Dec 18, 2026)*
 
-Candidate Stage 0 ideas seeded in [`ideas/`](ideas/) for the first epic (choose 1–3 target transitions):
-1. [`browser-safe-core`](ideas/browser-safe-core.md) — Move Node `crypto`/`path`/`Buffer` strictly behind `./node` so `.`, `./kit`, and `./work` run browser-safe inside `@eve/core` (`node=[]`) and edge runtimes.
-2. [`eve-host-seam`](ideas/eve-host-seam.md) — Define the crisp boundary between `@gladeai/agent-plugins` and Eve's `@eve/core` + `defineHarness` + `definePlatform` (static inspection, `skills` stage, generic `Provider<Need>` port, `replay: 'never'` 4-state transport, prompt-cache `origin`, and replace-vs-wrap).
-3. [`glade-durability-peer-adapter`](ideas/glade-durability-peer-adapter.md) — Define how `vercel-labs/glade` plugs into `@gladeai/agent-plugins` as a peer host consumer adding operation/reducer durability without leaking runtime dependencies into the plugin contract.
-4. [`declared-skills-metadata`](ideas/declared-skills-metadata.md) — Static `DeclaredAgentSkill` / `declaredSkills(snapshot)` metadata so hosts can inspect declared skills without running preparation (distilling `glade-declared-skills-20261122` + `eve-declared-skills-20261122`).
+Prove that a real Vercel feature package (`blob-setup`) authored on `@gladeai/agent-plugins` runs identically in both VS Code Copilot and programmatic Eve (`@eve/core` + `defineHarness` v2), with zero Node runtime leakage in the plugin core:
+
+1. [`0001-browser-safe-core`](0001-browser-safe-core.md) (`Stage 3: Available`) — Replaced Node `crypto`/`path`/`Buffer` in `.`, `./kit`, and `./work` with `@noble/hashes`, pure-TS POSIX path helpers, and `Uint8Array`/base64, guarded by `pnpm guard:browser`.
+2. [`0002-eve-host-seam`](0002-eve-host-seam.md) (`Stage 1: Proposal → Stage 2/3`) — Align with Owen Kephart on the 5 `defineHarness` v2 (`vercel/eve#7606`) seams and mount `vscode-vercel`'s unmodified `blob-setup` feature package on programmatic `@eve/core` via `packages/agent-plugins-eve`.
+
+Deferred to later epics (remaining in [`ideas/`](ideas/)):
+- [`declared-skills-metadata`](ideas/declared-skills-metadata.md)
+- [`glade-durability-peer-adapter`](ideas/glade-durability-peer-adapter.md)
 
 ## Architecture Map
 

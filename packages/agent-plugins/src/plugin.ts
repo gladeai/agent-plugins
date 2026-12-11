@@ -1,4 +1,4 @@
-import { posix } from 'node:path'
+import * as posix from './posix-path.ts'
 import { parseFrontmatter } from './frontmatter.ts'
 import {
   readManifest,

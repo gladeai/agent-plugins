@@ -6,18 +6,16 @@
 *(None yet — current `0.1.0` reality is documented in [`../canon/`](../canon/README.md).)*
 
 ## Stage 3: Available
-*(None yet.)*
+- [`0001-browser-safe-core`](0001-browser-safe-core.md) — Browser-safe core entrypoints (`node=[]`) for `@eve/core` parity *(Epic #1)*
 
 ## Stage 2: Accepted
 *(None yet.)*
 
 ## Stage 1: Proposal
-*(None yet.)*
+- [`0002-eve-host-seam`](0002-eve-host-seam.md) — Programmatic host seam with `@eve/core`, `defineHarness` v2, and `definePlatform` *(Epic #1)*
 
 ## Stage 0: Ideas (`docs/rfcs/ideas/`)
-- [`browser-safe-core`](ideas/browser-safe-core.md) — Browser-safe core entrypoints (`node=[]`) for `@eve/core` parity
 - [`declared-skills-metadata`](ideas/declared-skills-metadata.md) — Static declared skills metadata on plugin snapshots and artifacts
-- [`eve-host-seam`](ideas/eve-host-seam.md) — Host seam with `@eve/core`, `defineHarness`, and `definePlatform`
 - [`glade-durability-peer-adapter`](ideas/glade-durability-peer-adapter.md) — Glade durable runtime as a peer host consumer of `@gladeai/agent-plugins`
 
 ## Withdrawn

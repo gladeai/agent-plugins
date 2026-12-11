@@ -1,6 +1,9 @@
-import { createHash } from 'node:crypto'
-import { posix } from 'node:path'
+import { sha256 } from '@noble/hashes/sha2.js'
+import { bytesToHex } from '@noble/hashes/utils.js'
+import * as posix from './posix-path.ts'
 import { PackageError } from './validation.ts'
+
+const utf8Encoder = new TextEncoder()
 
 /**
  * Identifies the complete contents of one package version under
@@ -29,7 +32,8 @@ export interface PackageFile {
  * {@link PackageDigest}, it carries no `sha256:` prefix.
  */
 export function contentDigest(bytes: Uint8Array | string): string {
-  return createHash('sha256').update(bytes).digest('hex')
+  const input = typeof bytes === 'string' ? utf8Encoder.encode(bytes) : bytes
+  return bytesToHex(sha256(input))
 }
 
 function comparePaths(a: string, b: string): number {

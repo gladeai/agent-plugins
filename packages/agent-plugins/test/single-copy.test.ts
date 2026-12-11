@@ -44,7 +44,9 @@ before(async () => {
   // Each copy finds its dependencies beside it, as an installed package does.
   const installedHere = createRequire(join(packageRoot, 'package.json'))
   const dependency = (name: string) =>
-    dirname(installedHere.resolve(`${name}/package.json`))
+    name === '@noble/hashes'
+      ? dirname(installedHere.resolve('@noble/hashes/sha2.js'))
+      : dirname(installedHere.resolve(`${name}/package.json`))
   for (const name of ['shared', 'builder']) {
     const installed = join(root, name, 'node_modules/@gladeai/agent-plugins')
     await mkdir(installed, { recursive: true })
@@ -52,8 +54,11 @@ before(async () => {
       recursive: true,
     })
     await cp(join(packageRoot, 'package.json'), join(installed, 'package.json'))
-    for (const name of ['yaml', 'esbuild'])
-      await symlink(dependency(name), join(installed, '../..', name))
+    for (const dep of ['yaml', 'esbuild', '@noble/hashes']) {
+      const target = join(installed, '../..', dep)
+      await mkdir(dirname(target), { recursive: true })
+      await symlink(dependency(dep), target)
+    }
   }
   await symlink(join(root, 'shared'), join(root, 'builder/node_modules/shared'))
   await writeFile(

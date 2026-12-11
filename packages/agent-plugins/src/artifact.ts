@@ -1,6 +1,5 @@
-import { createHash } from 'node:crypto'
+import { contentDigest, type PackageDigest } from './snapshot.ts'
 import type { AgentPlugin, PreparedAgentPlugin } from './authoring.ts'
-import type { PackageDigest } from './snapshot.ts'
 
 /** The module format `buildAgentPluginArtifact` writes. */
 export const AGENT_PLUGIN_ARTIFACT_FORMAT = 'glade-agent-plugin-artifact/1'
@@ -45,5 +44,5 @@ export type AgentPluginInput<Plugin extends AgentPlugin<never>> =
 export type ArtifactDigest = `sha256:${string}`
 
 export function artifactDigest(bytes: Uint8Array): ArtifactDigest {
-  return `sha256:${createHash('sha256').update(bytes).digest('hex')}`
+  return `sha256:${contentDigest(bytes)}`
 }
