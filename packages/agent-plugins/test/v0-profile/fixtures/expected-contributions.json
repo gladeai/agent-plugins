@@ -1,0 +1,26 @@
+{
+  "status": "Expected design fixture; not a consumer capture.",
+  "profile": "guidance-example/1",
+  "unconditionalRules": [
+    {
+      "source": "com.github.copilot/rules/coding-experiments.instructions.md",
+      "body": "- Before a costly experiment or broad speculative rewrite, use the cheapest check that could disprove the hypothesis. Let the result determine whether to continue, narrow the uncertainty, or pivot.\n- Avoid repeating or expanding an unproductive approach without a reason to expect a different result or learn something new.\n"
+    }
+  ],
+  "repositoryInstructions": {
+    "observation": {
+      "kind": "present",
+      "repository": "review-fixture",
+      "text": "# Review fixture\nThis is a tiny AI SDK 7 review fixture. Use the available ai-sdk skill. Do not install dependencies, start servers, make network requests, or call a model from the fixture. Static checks are sufficient; identify their limitations.\n"
+    },
+    "body": "# Repository Instructions\n\nThe following instructions were loaded from the repository-root `AGENTS.md`. Respect and follow them while working in this repository.\n\n<root-agents-md>\n# Review fixture\nThis is a tiny AI SDK 7 review fixture. Use the available ai-sdk skill. Do not install dependencies, start servers, make network requests, or call a model from the fixture. Static checks are sufficient; identify their limitations.\n</root-agents-md>"
+  },
+  "skills": [
+    {
+      "name": "ai-sdk",
+      "body": "skills/ai-sdk/SKILL.md",
+      "reference": "skills/ai-sdk/references/migration-guide-7-0.mdx",
+      "delivery": "body on activation; reference on explicit file read"
+    }
+  ]
+}

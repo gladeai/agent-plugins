@@ -1,0 +1,7 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "harbor-almanac",
+  "version": "3.1.4",
+  "description": "Independently authored test plugin: tide guidance with a binary chart.",
+  "keywords": ["tides", "harbors"]
+}

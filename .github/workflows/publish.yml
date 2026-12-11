@@ -1,0 +1,65 @@
+# Publishes public workspace packages via release-plan and npm Trusted Publishing (OIDC).
+
+name: Publish Agent Plugins
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".release-plan.json"
+
+concurrency:
+  group: publish-agent-plugins-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: NPM Publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: glade-packages
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.29.2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: "https://registry.npmjs.org"
+          cache: pnpm
+
+      - name: Select the OIDC-capable npm CLI
+        run: npm install --global npm@11.15.0 --ignore-scripts
+
+      - name: Install locked workspace dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Verify @gladeai/agent-plugins before publishing
+        working-directory: packages/agent-plugins
+        run: |
+          pnpm check
+          pnpm build
+          pnpm guard:browser
+          pnpm test
+          pnpm qualify
+
+      - name: Publish to NPM
+        env:
+          GITHUB_AUTH: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [[ "${{ github.event.repository.private }}" == "false" ]]; then
+            export NPM_CONFIG_PROVENANCE=true
+          fi
+          pnpm release-plan publish --access public

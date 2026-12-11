@@ -1,0 +1,39 @@
+{
+  "producer": "original @vercel-agent/agent-plugin-guidance, Agent checkpoint 74ed6939c86c828c4e98e6739b5384339333a45a, run from an unchanged temporary copy on Node v24.21.0",
+  "harborAlmanac": {
+    "packageDigest": "sha256:634097bb13ceec785813cd6d5330f9da5da61505077d7ccb5c8177884b8f1484",
+    "encodedSha256": "daf1cfd7d0856d6f92463311c81b9f36cd51d35764aa5b7bccbc43a2b18fdc6f",
+    "encodedBytes": 1577,
+    "files": [
+      {
+        "path": "com.github.copilot/rules/units.instructions.md",
+        "bytes": 136,
+        "sha256": "4b78aa852c0c1283834f761e5bb101a3e0012abfc32e4b8a44c747077931711a"
+      },
+      {
+        "path": "plugin.json",
+        "bytes": 255,
+        "sha256": "1fafad1a04e72a4d6437a914b9cea4cfc0c7837f7429ca20c1c959bece3732f3"
+      },
+      {
+        "path": "skills/tide-tables/SKILL.md",
+        "bytes": 310,
+        "sha256": "1266a265ee9042864511387614595ba934cbd46f9cd8e6dd5d090b19d865982e"
+      },
+      {
+        "path": "skills/tide-tables/references/chart.bin",
+        "bytes": 13,
+        "sha256": "58148cc90de841eb2255245400c5833a3b0d5557eef706e3088ce4a524cd9ba1"
+      },
+      {
+        "path": "skills/tide-tables/references/harbor-notes.md",
+        "bytes": 145,
+        "sha256": "9b9200e98cef5e13cd7c5369103d2670a8de6a72edc3c5e9ca3cf0cf2125bacb"
+      }
+    ]
+  },
+  "v0Guidance": {
+    "packageDigest": "sha256:a580beb96e362e906f44906a134a5c9f4d70e211e0c66f3232e7ba9c05bb557b",
+    "originalLocationDigest": "sha256:a580beb96e362e906f44906a134a5c9f4d70e211e0c66f3232e7ba9c05bb557b"
+  }
+}

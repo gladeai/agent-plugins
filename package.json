@@ -1,0 +1,27 @@
+{
+  "name": "agent-plugins-monorepo",
+  "private": true,
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gladeai/agent-plugins.git"
+  },
+  "packageManager": "pnpm@10.29.2",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "pnpm -r build",
+    "check": "pnpm -r check",
+    "guard:browser": "pnpm --filter @gladeai/agent-plugins guard:browser",
+    "guard:public": "node scripts/guard-public-hygiene.ts",
+    "test": "pnpm -r test",
+    "lint": "pnpm -r lint",
+    "format:check": "pnpm -r format:check",
+    "qualify": "pnpm --filter @gladeai/agent-plugins qualify",
+    "verify": "pnpm build && pnpm check && pnpm guard:browser && pnpm guard:public && pnpm test && pnpm lint && pnpm format:check && pnpm qualify"
+  },
+  "devDependencies": {
+    "release-plan": "^0.18.0"
+  }
+}

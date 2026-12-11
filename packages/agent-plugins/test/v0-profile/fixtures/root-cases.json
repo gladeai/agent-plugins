@@ -1,0 +1,51 @@
+[
+  {
+    "name": "absent",
+    "observation": {
+      "kind": "absent"
+    },
+    "expected": "omitted"
+  },
+  {
+    "name": "blank",
+    "observation": {
+      "kind": "present",
+      "text": " \n\t "
+    },
+    "expected": "omitted"
+  },
+  {
+    "name": "exactly-200",
+    "inputGenerator": {
+      "line": "line",
+      "count": 200
+    },
+    "retainedLines": 200,
+    "truncated": false
+  },
+  {
+    "name": "201-lines",
+    "inputGenerator": {
+      "line": "line",
+      "count": 201
+    },
+    "retainedLines": 200,
+    "truncated": true
+  },
+  {
+    "name": "literal-template-marker",
+    "observation": {
+      "kind": "present",
+      "text": "Keep {{content}} literal."
+    },
+    "expectedSubstitution": "Keep {{content}} literal."
+  },
+  {
+    "name": "internal-crlf",
+    "observation": {
+      "kind": "present",
+      "text": "  first\r\nsecond  "
+    },
+    "expectedSubstitution": "first\r\nsecond"
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "v0-guidance-example",
+  "version": "0.0.0-example.3",
+  "description": "Passive SDK 7 package-and-host design example. Runtime interpretation of guidance-example/1 is proposed.",
+  "extensions": {
+    "com.vercel.v0": {
+      "profile": "guidance-example/1",
+      "repositoryInstructions": {
+        "source": "workspace-root-agents",
+        "template": "./com.vercel.v0/repository-instructions.md",
+        "maxLines": 200,
+        "truncationMarker": "[Truncated root AGENTS.md at 200 lines to limit prompt size.]"
+      }
+    }
+  }
+}

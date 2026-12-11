@@ -1,0 +1,105 @@
+{
+  "name": "@gladeai/agent-plugins",
+  "version": "0.1.1",
+  "type": "module",
+  "description": "Agent Plugin content loading, package identity, portable operations, work sequences, and Kit declarations",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gladeai/agent-plugins.git",
+    "directory": "packages/agent-plugins"
+  },
+  "homepage": "https://github.com/gladeai/agent-plugins/tree/main/packages/agent-plugins#readme",
+  "bugs": {
+    "url": "https://github.com/gladeai/agent-plugins/issues"
+  },
+  "keywords": [
+    "agent-plugins",
+    "agent-skills",
+    "ai-agents",
+    "operations",
+    "standard-schema"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./kit": {
+      "types": "./dist/kit/index.d.ts",
+      "default": "./dist/kit/index.js"
+    },
+    "./work": {
+      "types": "./dist/work.d.ts",
+      "default": "./dist/work.js"
+    },
+    "./board": {
+      "types": "./dist/board.d.ts",
+      "default": "./dist/board.js"
+    },
+    "./collaboration": {
+      "types": "./dist/collaboration.d.ts",
+      "default": "./dist/collaboration.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "default": "./dist/node.js"
+    },
+    "./rolldown": {
+      "types": "./dist/rolldown.d.ts",
+      "default": "./dist/rolldown.js"
+    },
+    "./build": {
+      "types": "./dist/build.d.ts",
+      "default": "./dist/build.js"
+    },
+    "./client": {
+      "types": "./client.d.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "client.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "check": "tsc -p tsconfig.json",
+    "guard:browser": "node scripts/guard-browser-core.ts",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "lint": "oxlint --deny-warnings .",
+    "format:check": "oxfmt --check .",
+    "qualify": "node scripts/qualify.ts"
+  },
+  "dependencies": {
+    "@noble/hashes": "2.5.0",
+    "@standard-schema/spec": "1.1.0",
+    "yaml": "2.9.1"
+  },
+  "peerDependencies": {
+    "esbuild": ">=0.24.0"
+  },
+  "peerDependenciesMeta": {
+    "esbuild": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "24.10.4",
+    "esbuild": "0.24.0",
+    "oxfmt": "0.73.0",
+    "oxlint": "1.88.0",
+    "typescript": "5.9.3",
+    "zod": "4.3.6"
+  }
+}
