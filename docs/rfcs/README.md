@@ -24,7 +24,7 @@ Deferred to later epics (remaining in [`ideas/`](ideas/)):
 
 ## Next Epic
 
-- [`0003-board-mediation-and-delegation`](0003-board-mediation-and-delegation.md) (`Stage 2: Accepted → Stage 3`) — Portable Board capability (`Provider<Need>`) and cross-agent delegation protocol projected onto `@vercel/board`.
+- [`0003-board-mediation-and-delegation`](0003-board-mediation-and-delegation.md) (`Stage 3: Available → Stage 4`) — Portable Board capability (`Provider<Need>`) and cross-agent delegation protocol projected onto `@vercel/board`.
 
 ## Architecture Map
 

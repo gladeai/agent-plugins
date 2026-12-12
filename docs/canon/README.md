@@ -6,6 +6,7 @@ Present-tense truth for how `@gladeai/agent-plugins` works today. Tutorials and 
 
 - [**Agent Plugins & Host Boundaries**](agent-plugins.md) — Why portable plugin adoption is decoupled from host durability and how plugins sit across VS Code, Eve, Automations, v0, and Glade.
 - [**Plugin Interfaces**](plugin-interfaces.md) — Two-sided package/host contract across instructions & skills, operations, verification, Kit access, execution environments, and host bindings.
+- [**Board Mediation & Cross-Agent Delegation**](board-mediation.md) — Portable Board capability (`./board`), typed delegation protocol (`./collaboration`), and the `@vercel/board` adapter, local Board CLI, worker, and MCP caller (`@gladeai/agent-plugins-board`).
 - [**Package Surface (`@gladeai/agent-plugins@0.1.0`)**](../../packages/agent-plugins/README.md) — Public entrypoints (`.`, `./kit`, `./work`, `./node`, `./build`, `./rolldown`, `./client`), content-addressed snapshots, authoring, and artifact builds.
 
 ## Core Invariants (Current Reality @ `0.1.0`)
