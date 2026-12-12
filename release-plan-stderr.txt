@@ -1,0 +1,22 @@
+release prepare
+
+Edits the package.json and changelog files to prepare for release.
+
+Options:
+  --version        Show version number                                 [boolean]
+  --help           Show help                                           [boolean]
+  --fromStdin      Read the summary of changes from stdin instead of building
+                   them from scratch.                                  [boolean]
+  --singlePackage  Allows you to run this command in a non monorepo and define
+                   the package name                                     [string]
+
+Error: ENOENT: no such file or directory, open './CHANGELOG.md'
+    at readFileSync (node:fs:483:20)
+    at updateChangelog (file:///opt/hostedtoolcache/node/24.22.3/x64/lib/node_modules/release-plan/dist/prepare.js:9:33)
+    at prepare (file:///opt/hostedtoolcache/node/24.22.3/x64/lib/node_modules/release-plan/dist/prepare.js:51:25)
+    at Object.handler (file:///opt/hostedtoolcache/node/24.22.3/x64/lib/node_modules/release-plan/dist/cli.js:14:28) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: './CHANGELOG.md'
+}
