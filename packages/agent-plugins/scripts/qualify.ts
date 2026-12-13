@@ -178,6 +178,10 @@ assert.deepEqual(packedManifest.exports, {
     types: './dist/collaboration.d.ts',
     default: './dist/collaboration.js',
   },
+  './panel': {
+    types: './dist/panel.d.ts',
+    default: './dist/panel.js',
+  },
   './node': { types: './dist/node.d.ts', default: './dist/node.js' },
   './rolldown': {
     types: './dist/rolldown.d.ts',
