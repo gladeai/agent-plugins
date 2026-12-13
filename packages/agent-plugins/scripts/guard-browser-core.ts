@@ -14,6 +14,7 @@ const entryPoints = [
   'src/work.ts',
   'src/board.ts',
   'src/collaboration.ts',
+  'src/panel.ts',
 ]
 const allowedExternals = new Set([
   '@standard-schema/spec',
