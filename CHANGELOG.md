@@ -1,3 +1,28 @@
 # Changelog
 
+## Release (2026-12-13)
+
+* @gladeai/agent-plugins 0.2.0 (minor)
+* @gladeai/agent-plugins-board 0.2.0 (minor)
+
+#### :rocket: Enhancement
+* `@gladeai/agent-plugins-board`
+  * [#6](https://github.com/gladeai/agent-plugins/pull/6) Add one-command glade-board setup (auto-provision binary, [board] config, login service) ([@wycats](https://github.com/wycats))
+  * [#5](https://github.com/gladeai/agent-plugins/pull/5) Support hosted Vercel team boards via GLADE_BOARD_TEAM ([@wycats](https://github.com/wycats))
+  * [#2](https://github.com/gladeai/agent-plugins/pull/2) Harden Board delegation preflight, AHP continuation, TOML policies, and Stage 0 Plan-Board RFC ([@wycats](https://github.com/wycats))
+* `@gladeai/agent-plugins`
+  * [#3](https://github.com/gladeai/agent-plugins/pull/3) Add RFC 0004 multi-seat design review protocol (@gladeai/agent-plugins/panel) ([@wycats](https://github.com/wycats))
+
+#### :memo: Documentation
+* [#4](https://github.com/gladeai/agent-plugins/pull/4) Update board-mediation canon for @gladeai/agent-plugins/panel and Board CLI features ([@wycats](https://github.com/wycats))
+
+#### :house: Internal
+* `@gladeai/agent-plugins-board`, `@gladeai/agent-plugins`
+  * [#9](https://github.com/gladeai/agent-plugins/pull/9) Scrub unreleased model codenames and internal mentions before 0.2.0 ([@wycats](https://github.com/wycats))
+* Other
+  * [#7](https://github.com/gladeai/agent-plugins/pull/7) Add root CHANGELOG.md for release-plan ([@wycats](https://github.com/wycats))
+
+#### Committers: 1
+- Yehuda Katz ([@wycats](https://github.com/wycats))
+
 All notable changes to `@gladeai/agent-plugins` and `@gladeai/agent-plugins-board` are documented in this file.
