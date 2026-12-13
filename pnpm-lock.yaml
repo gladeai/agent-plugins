@@ -48,6 +48,9 @@ importers:
       '@gladeai/agent-plugins':
         specifier: workspace:*
         version: link:../agent-plugins
+      '@vercel/board':
+        specifier: ^0.77.0
+        version: 0.77.0
       smol-toml:
         specifier: ^1.9.1
         version: 1.9.1
@@ -55,9 +58,6 @@ importers:
       '@types/node':
         specifier: 24.10.4
         version: 24.10.4
-      '@vercel/board':
-        specifier: 0.77.0
-        version: 0.77.0
       oxfmt:
         specifier: 0.73.0
         version: 0.73.0

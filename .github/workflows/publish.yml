@@ -55,6 +55,13 @@ jobs:
           pnpm test
           pnpm qualify
 
+      - name: Build & verify @gladeai/agent-plugins-board before publishing
+        working-directory: packages/agent-plugins-board
+        run: |
+          pnpm build
+          pnpm check
+          pnpm test
+
       - name: Publish to NPM
         env:
           GITHUB_AUTH: ${{ secrets.GITHUB_TOKEN }}
