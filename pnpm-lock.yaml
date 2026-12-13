@@ -56,8 +56,8 @@ importers:
         specifier: 24.10.4
         version: 24.10.4
       '@vercel/board':
-        specifier: 0.71.2
-        version: 0.71.2
+        specifier: 0.77.0
+        version: 0.77.0
       oxfmt:
         specifier: 0.73.0
         version: 0.73.0
@@ -604,8 +604,8 @@ packages:
   '@types/node@24.10.4':
     resolution: {integrity: sha512-vnDVpYPMzs4wunl27jHrfmwojOGKya0xyM3sH+UE5iv5uPS6vX7UIoh6m+vQc5LGBq52HBKPIn/zcSZVzeDEZg==}
 
-  '@vercel/board@0.71.2':
-    resolution: {integrity: sha512-/GnIbBfJqbUTarEfukbkawVeHiKdRcFNVMeFDp88F+v3uGADJYS6h4wdVHSxRHNdg9MTfNkX4WstlAaushS0CQ==}
+  '@vercel/board@0.77.0':
+    resolution: {integrity: sha512-uGNVZ3mmbq9CiTsXUNlGZH9HuUlZ97gtusz9fMqFgssswYhtJ5mRKwttI3gE+Kz9dLYlebMu9jtwxEYJs9EyiA==}
     engines: {node: '>=22.18'}
     hasBin: true
     peerDependencies:
@@ -1845,7 +1845,7 @@ snapshots:
     dependencies:
       undici-types: 7.16.0
 
-  '@vercel/board@0.71.2':
+  '@vercel/board@0.77.0':
     dependencies:
       '@vercel/oidc': 3.8.10
       jose: 6.3.1
