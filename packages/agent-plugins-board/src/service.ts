@@ -116,7 +116,13 @@ export async function installBoardService(opts: {
         'bootout',
         `gui/${uid}/${MAC_LAUNCHD_LABEL}`,
       ]).catch(() => undefined)
-      await execFileAsync('launchctl', ['bootstrap', `gui/${uid}`, plistPath])
+      await new Promise((r) => setTimeout(r, 750))
+      try {
+        await execFileAsync('launchctl', ['bootstrap', `gui/${uid}`, plistPath])
+      } catch {
+        await new Promise((r) => setTimeout(r, 1000))
+        await execFileAsync('launchctl', ['bootstrap', `gui/${uid}`, plistPath])
+      }
     }
     return { installed: true, location: plistPath }
   }

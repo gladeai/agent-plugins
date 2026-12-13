@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-import { execFile } from 'node:child_process'
+import { readFile } from 'node:fs/promises'
+import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { promisify } from 'node:util'
 import {
   createAgentDelegationExecutor,
   resolveAgentDelegationBinary,
@@ -33,16 +33,57 @@ import {
   setBoardConnection,
 } from './setup.ts'
 
-const execFileAsync = promisify(execFile)
-
 async function discoverActiveVercelTeam(): Promise<string | null> {
-  try {
-    const { stdout } = await execFileAsync('vercel', ['whoami'])
-    const match = /Active team:\s*([a-z0-9_-]+)/i.exec(stdout)
-    return match?.[1] ?? null
-  } catch {
-    return null
+  const candidates: string[] = []
+  if (process.platform === 'darwin') {
+    candidates.push(
+      join(
+        homedir(),
+        'Library',
+        'Application Support',
+        'com.vercel.cli',
+        'config.json',
+      ),
+    )
+  } else if (process.platform === 'win32') {
+    candidates.push(
+      join(
+        process.env.APPDATA ?? join(homedir(), 'AppData', 'Roaming'),
+        'com.vercel.cli',
+        'config.json',
+      ),
+    )
   }
+  candidates.push(
+    join(
+      process.env.XDG_DATA_HOME ?? join(homedir(), '.local', 'share'),
+      'com.vercel.cli',
+      'config.json',
+    ),
+    join(
+      process.env.XDG_CONFIG_HOME ?? join(homedir(), '.config'),
+      'com.vercel.cli',
+      'config.json',
+    ),
+  )
+
+  for (const cfgPath of candidates) {
+    try {
+      const parsed = JSON.parse(await readFile(cfgPath, 'utf8')) as {
+        readonly currentTeam?: string
+        readonly cachedTeamSlugs?: Readonly<
+          Record<string, { readonly slug?: string }>
+        >
+      }
+      const currentTeam = parsed.currentTeam?.trim()
+      if (!currentTeam) continue
+      const slug = parsed.cachedTeamSlugs?.[currentTeam]?.slug?.trim()
+      return slug || currentTeam
+    } catch {
+      // try next path
+    }
+  }
+  return null
 }
 import {
   loadTargetsConfig,
