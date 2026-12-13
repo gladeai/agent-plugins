@@ -19,6 +19,7 @@
 ## Stage 0: Ideas (`docs/rfcs/ideas/`)
 - [`declared-skills-metadata`](ideas/declared-skills-metadata.md) — Static declared skills metadata on plugin snapshots and artifacts
 - [`glade-durability-peer-adapter`](ideas/glade-durability-peer-adapter.md) — Glade durable runtime as a peer host consumer of `@gladeai/agent-plugins`
+- [`plan-board-delegated-approvals`](ideas/plan-board-delegated-approvals.md) — Plan ↔ Board provenance, host-enforced execution constraints, and mid-turn attention/approval frames
 
 ## Withdrawn
 *(None yet.)*
