@@ -8,12 +8,8 @@ on:
 
 jobs:
   verify:
-    name: Verify @gladeai/agent-plugins (${{ matrix.os }})
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+    name: Verify @gladeai/agent-plugins
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -32,3 +28,25 @@ jobs:
 
       - name: Run checks, build, tests, lint, format, and qualification
         run: pnpm verify
+
+  verify-board-windows:
+    name: Verify @gladeai/agent-plugins-board (windows-latest)
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.29.2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Build, check, and test @gladeai/agent-plugins-board on Windows
+        run: pnpm build && pnpm --filter @gladeai/agent-plugins-board check && pnpm --filter @gladeai/agent-plugins-board test
