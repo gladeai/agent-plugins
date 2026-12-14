@@ -1,12 +1,9 @@
 {
   "solution": {
     "@gladeai/agent-plugins": {
-      "oldVersion": "0.2.1"
-    },
-    "@gladeai/agent-plugins-board": {
       "impact": "minor",
-      "oldVersion": "0.4.2",
-      "newVersion": "0.5.0",
+      "oldVersion": "0.2.1",
+      "newVersion": "0.3.0",
       "tagName": "latest",
       "constraints": [
         {
@@ -14,8 +11,25 @@
           "reason": "Appears in changelog section :rocket: Enhancement"
         }
       ],
+      "pkgJSONPath": "./packages/agent-plugins/package.json"
+    },
+    "@gladeai/agent-plugins-board": {
+      "impact": "minor",
+      "oldVersion": "0.5.0",
+      "newVersion": "0.6.0",
+      "tagName": "latest",
+      "constraints": [
+        {
+          "impact": "minor",
+          "reason": "Appears in changelog section :rocket: Enhancement"
+        },
+        {
+          "impact": "patch",
+          "reason": "Has dependency `workspace:*` on @gladeai/agent-plugins"
+        }
+      ],
       "pkgJSONPath": "./packages/agent-plugins-board/package.json"
     }
   },
-  "description": "## Release (2026-12-14)\n\n* @gladeai/agent-plugins-board 0.5.0 (minor)\n\n#### :rocket: Enhancement\n* `@gladeai/agent-plugins-board`\n  * [#22](https://github.com/gladeai/agent-plugins/pull/22) Add worker-side workspace binding and presence TTL heartbeats ([@wycats](https://github.com/wycats))\n\n#### Committers: 1\n- Yehuda Katz ([@wycats](https://github.com/wycats))\n"
+  "description": "## Release (2026-12-14)\n\n* @gladeai/agent-plugins 0.3.0 (minor)\n* @gladeai/agent-plugins-board 0.6.0 (minor)\n\n#### :rocket: Enhancement\n* `@gladeai/agent-plugins-board`, `@gladeai/agent-plugins`\n  * [#26](https://github.com/gladeai/agent-plugins/pull/26) Add first-class machine identity, opaque run refs, and unified worker supervision ([@wycats](https://github.com/wycats))\n  * [#25](https://github.com/gladeai/agent-plugins/pull/25) Harden replay: never, lease fencing, worker domain policy, and supervisor reconcile ([@wycats](https://github.com/wycats))\n\n#### :memo: Documentation\n* [#27](https://github.com/gladeai/agent-plugins/pull/27) Reconcile RFC 0003, RFC 0004, Plan-Board Stage 0 RFC, and canon docs ([@wycats](https://github.com/wycats))\n\n#### Committers: 1\n- Yehuda Katz ([@wycats](https://github.com/wycats))\n"
 }
