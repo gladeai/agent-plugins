@@ -20,8 +20,8 @@ Extend RFC 0003's architectural split with an explicit consent boundary:
 
 Because any participant with `task` permission can post an assignment on a Board channel, carrying an authority grant inside a Board message would create a confused-deputy vulnerability. Instead:
 
-1. **Scope is a constraint, not a grant.** An assignment (`glade.assignment@1` or a companion protocol frame) requests a bounded execution envelope under `target.constraints`. The executing worker checks that request against its own machine-local ceiling (local `auto_approve` policy, allowed workspace roots) and either **attests the effective envelope** in `glade.delivery@1` or **refuses with `constraint_mismatch`**.
-2. **Envelopes pin at conversation start.** Because continuation turns (`kind: "continue"`) inherit the initial session's host configuration, follow-ups may only **narrow** an envelope, never widen it.
+1. **Scope is a constraint, not a grant.** An assignment (`glade.assignment@1` or a companion protocol frame) requests a bounded execution envelope under `target.constraints`. The executing worker checks that request against its own machine-local ceiling — starting with `[projects.*]` (`allowed_domains` and local `workspace` binding) alongside local `auto_approve` policy — and either **attests the effective envelope** in `glade.delivery@1` or **refuses with `constraint_mismatch`**.
+2. **Envelopes pin at conversation start and to a machine.** Because continuation turns (`kind: "continue"`) inherit the initial session's host configuration and machine-local conversation state, follow-ups pin `constraints.machine` to Round 1's machine and may only **narrow** an envelope, never widen it.
 3. **Plan is provenance, not a synchronized state machine.** A Plan surface links to Board threads via an immutable `{ planRef, planDigest }` reference so reviewers and dashboards can trace *why* an assignment exists without coupling Plan and Board into two competing state machines.
 
 ## First Deliverable Before Stage 1: Per-Host Enforcement Inventory
@@ -44,8 +44,8 @@ Instead of inventing separate protocols for tool approvals vs. clarifying questi
 
 ### Two Open Design Costs to Weigh in Stage 1
 
-1. **Notify + deep-link vs. answer from Board:** Today, execution leaves only *observe* host approvals. Answering directly from Board adds a second dispatching write path into the host; we must weigh whether **notify + deep-link to the host** is safer and simpler for v1, reserving Board-originated answers for hosts with clean programmatic approval APIs.
-2. **Claim lifecycle on mid-turn holds:** Per RFC 0003, calling `tasks.block(id, reason, { kind: 'awaiting_approval' })` ends the worker's fenced lease — which would strand an active provider turn unless the worker uses an **observe-only re-claim** (the same reconciliation primitive used for uncertain delivery). And per RFC 0004, `defineProtocol` is a pure interpretation layer: enforcing that a worker cannot spoof an `attention-answer` requires distinct Board principals or channel grants.
+1. **Start v1 with notify + deep-link:** `agent-delegation action wait` already emits `attention` with an `attentionDigest`, while execution leaves only *observe* host approvals today. Emitting `attention-request` as a `noSync` notification + host deep-link **while the worker keeps its fenced claim held** solves invisible mid-turn stalls immediately without adding a second dispatching write path into the host or stranding active turns on a `tasks.block` lease drop.
+2. **Board-originated `attention-answer` (v2):** Only when a host exposes a clean programmatic approval API should Stage 2+ add Board-originated answers, paired with distinct Board principals or channel grants so a worker cannot spoof an approver's `attention-answer` frame.
 
 ## Motivating Example: Multi-Seat Design Review (`multi-seat-design-review`)
 
