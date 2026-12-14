@@ -2,6 +2,17 @@
 
 ## Release (2026-12-14)
 
+* @gladeai/agent-plugins-board 0.4.2 (patch)
+
+#### :bug: Bug Fix
+* `@gladeai/agent-plugins-board`
+  * [#20](https://github.com/gladeai/agent-plugins/pull/20) Compact glade-board setup/status output and pin agent-delegation v0.4.2 ([@wycats](https://github.com/wycats))
+
+#### Committers: 1
+- Yehuda Katz ([@wycats](https://github.com/wycats))
+
+## Release (2026-12-14)
+
 * @gladeai/agent-plugins 0.2.1 (patch)
 * @gladeai/agent-plugins-board 0.4.1 (patch)
 
