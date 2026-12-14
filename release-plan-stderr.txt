@@ -1,0 +1,7 @@
+# Unlabeled Changes
+
+* `@gladeai/agent-plugins-board`
+  * [#22](https://github.com/gladeai/agent-plugins/pull/22) Add worker-side workspace binding and presence TTL heartbeats ([@wycats](https://github.com/wycats))
+
+
+*Cannot plan release until the above changes are labeled*.
