@@ -2,6 +2,18 @@
 
 ## Release (2026-12-14)
 
+* @gladeai/agent-plugins 0.2.1 (patch)
+* @gladeai/agent-plugins-board 0.4.1 (patch)
+
+#### :bug: Bug Fix
+* `@gladeai/agent-plugins-board`, `@gladeai/agent-plugins`
+  * [#18](https://github.com/gladeai/agent-plugins/pull/18) Harden supervisor resilience, opt-in --align, version-checked provisioning, and 10k verdict fence closure ([@wycats](https://github.com/wycats))
+
+#### Committers: 1
+- Yehuda Katz ([@wycats](https://github.com/wycats))
+
+## Release (2026-12-14)
+
 * @gladeai/agent-plugins-board 0.4.0 (minor)
 
 #### :rocket: Enhancement

@@ -1,21 +1,35 @@
 {
   "solution": {
     "@gladeai/agent-plugins": {
-      "oldVersion": "0.2.0"
-    },
-    "@gladeai/agent-plugins-board": {
-      "impact": "minor",
-      "oldVersion": "0.3.0",
-      "newVersion": "0.4.0",
+      "impact": "patch",
+      "oldVersion": "0.2.0",
+      "newVersion": "0.2.1",
       "tagName": "latest",
       "constraints": [
         {
-          "impact": "minor",
-          "reason": "Appears in changelog section :rocket: Enhancement"
+          "impact": "patch",
+          "reason": "Appears in changelog section :bug: Bug Fix"
+        }
+      ],
+      "pkgJSONPath": "./packages/agent-plugins/package.json"
+    },
+    "@gladeai/agent-plugins-board": {
+      "impact": "patch",
+      "oldVersion": "0.4.0",
+      "newVersion": "0.4.1",
+      "tagName": "latest",
+      "constraints": [
+        {
+          "impact": "patch",
+          "reason": "Appears in changelog section :bug: Bug Fix"
+        },
+        {
+          "impact": "patch",
+          "reason": "Has dependency `workspace:*` on @gladeai/agent-plugins"
         }
       ],
       "pkgJSONPath": "./packages/agent-plugins-board/package.json"
     }
   },
-  "description": "## Release (2026-12-14)\n\n* @gladeai/agent-plugins-board 0.4.0 (minor)\n\n#### :rocket: Enhancement\n* `@gladeai/agent-plugins-board`\n  * [#16](https://github.com/gladeai/agent-plugins/pull/16) Polish glade-board setup/status output, auto-align targets, and display usage limits ([@wycats](https://github.com/wycats))\n\n#### Committers: 1\n- Yehuda Katz ([@wycats](https://github.com/wycats))\n"
+  "description": "## Release (2026-12-14)\n\n* @gladeai/agent-plugins 0.2.1 (patch)\n* @gladeai/agent-plugins-board 0.4.1 (patch)\n\n#### :bug: Bug Fix\n* `@gladeai/agent-plugins-board`, `@gladeai/agent-plugins`\n  * [#18](https://github.com/gladeai/agent-plugins/pull/18) Harden supervisor resilience, opt-in --align, version-checked provisioning, and 10k verdict fence closure ([@wycats](https://github.com/wycats))\n\n#### Committers: 1\n- Yehuda Katz ([@wycats](https://github.com/wycats))\n"
 }
