@@ -2,6 +2,22 @@
 
 ## Release (2026-12-14)
 
+* @gladeai/agent-plugins 0.3.1 (patch)
+* @gladeai/agent-plugins-board 0.7.0 (minor)
+
+#### :rocket: Enhancement
+* `@gladeai/agent-plugins-board`
+  * [#33](https://github.com/gladeai/agent-plugins/pull/33) Polish setup/status CLI with responsive cliui layout and Windows service restart ([@wycats](https://github.com/wycats))
+
+#### :house: Internal
+* `@gladeai/agent-plugins-board`, `@gladeai/agent-plugins`
+  * [#31](https://github.com/gladeai/agent-plugins/pull/31) Add windows-latest CI matrix and stateful schema upgrade test ([@wycats](https://github.com/wycats))
+
+#### Committers: 1
+- Yehuda Katz ([@wycats](https://github.com/wycats))
+
+## Release (2026-12-14)
+
 * @gladeai/agent-plugins-board 0.6.1 (patch)
 
 #### :bug: Bug Fix

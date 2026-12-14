@@ -1,21 +1,39 @@
 {
   "solution": {
     "@gladeai/agent-plugins": {
-      "oldVersion": "0.3.0"
-    },
-    "@gladeai/agent-plugins-board": {
       "impact": "patch",
-      "oldVersion": "0.6.0",
-      "newVersion": "0.6.1",
+      "oldVersion": "0.3.0",
+      "newVersion": "0.3.1",
       "tagName": "latest",
       "constraints": [
         {
           "impact": "patch",
-          "reason": "Appears in changelog section :bug: Bug Fix"
+          "reason": "Appears in changelog section :house: Internal"
+        }
+      ],
+      "pkgJSONPath": "./packages/agent-plugins/package.json"
+    },
+    "@gladeai/agent-plugins-board": {
+      "impact": "minor",
+      "oldVersion": "0.6.1",
+      "newVersion": "0.7.0",
+      "tagName": "latest",
+      "constraints": [
+        {
+          "impact": "minor",
+          "reason": "Appears in changelog section :rocket: Enhancement"
+        },
+        {
+          "impact": "patch",
+          "reason": "Appears in changelog section :house: Internal"
+        },
+        {
+          "impact": "patch",
+          "reason": "Has dependency `workspace:*` on @gladeai/agent-plugins"
         }
       ],
       "pkgJSONPath": "./packages/agent-plugins-board/package.json"
     }
   },
-  "description": "## Release (2026-12-14)\n\n* @gladeai/agent-plugins-board 0.6.1 (patch)\n\n#### :bug: Bug Fix\n* `@gladeai/agent-plugins-board`\n  * [#29](https://github.com/gladeai/agent-plugins/pull/29) Treat already-registered glade.*@1 schemas as satisfied during setup ([@wycats](https://github.com/wycats))\n\n#### Committers: 1\n- Yehuda Katz ([@wycats](https://github.com/wycats))\n"
+  "description": "## Release (2026-12-14)\n\n* @gladeai/agent-plugins 0.3.1 (patch)\n* @gladeai/agent-plugins-board 0.7.0 (minor)\n\n#### :rocket: Enhancement\n* `@gladeai/agent-plugins-board`\n  * [#33](https://github.com/gladeai/agent-plugins/pull/33) Polish setup/status CLI with responsive cliui layout and Windows service restart ([@wycats](https://github.com/wycats))\n\n#### :house: Internal\n* `@gladeai/agent-plugins-board`, `@gladeai/agent-plugins`\n  * [#31](https://github.com/gladeai/agent-plugins/pull/31) Add windows-latest CI matrix and stateful schema upgrade test ([@wycats](https://github.com/wycats))\n\n#### Committers: 1\n- Yehuda Katz ([@wycats](https://github.com/wycats))\n"
 }
