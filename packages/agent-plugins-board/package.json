@@ -74,7 +74,7 @@
   "scripts": {
     "build": "node scripts/build.ts",
     "check": "tsc -p tsconfig.json",
-    "test": "node --test \"test/**/*.test.ts\"",
+    "test": "node --test --test-concurrency=1 \"test/**/*.test.ts\"",
     "lint": "oxlint --deny-warnings .",
     "format:check": "oxfmt --check ."
   },
