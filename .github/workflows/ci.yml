@@ -8,8 +8,12 @@ on:
 
 jobs:
   verify:
-    name: Verify @gladeai/agent-plugins
-    runs-on: ubuntu-latest
+    name: Verify @gladeai/agent-plugins (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
