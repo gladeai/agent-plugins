@@ -271,15 +271,15 @@ export async function handleBoardMcpToolCall(
         reviewPolicy: 'independent_review',
       }
       const channel = `delegation/${project.toLowerCase().replace(/[^a-z0-9_-]/g, '-')}`
-      const msg = await createAssignment(handle, channel, assignment, {
-        ...(assignment.target.constraints.machine
-          ? {
-              labels: {
-                'glade.machine': assignment.target.constraints.machine,
-              },
-            }
-          : {}),
-      })
+      const createOpts = assignment.target.constraints.machine
+        ? { labels: { 'glade.machine': assignment.target.constraints.machine } }
+        : undefined
+      const msg = await createAssignment(
+        handle,
+        channel,
+        assignment,
+        createOpts,
+      )
       return {
         threadId: msg.id,
         assignmentId,
