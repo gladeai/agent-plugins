@@ -1,43 +1,21 @@
 {
   "solution": {
     "@gladeai/agent-plugins": {
-      "impact": "minor",
-      "oldVersion": "0.1.1",
-      "newVersion": "0.2.0",
-      "tagName": "latest",
-      "constraints": [
-        {
-          "impact": "minor",
-          "reason": "Appears in changelog section :rocket: Enhancement"
-        },
-        {
-          "impact": "patch",
-          "reason": "Appears in changelog section :house: Internal"
-        }
-      ],
-      "pkgJSONPath": "./packages/agent-plugins/package.json"
+      "oldVersion": "0.2.0"
     },
     "@gladeai/agent-plugins-board": {
-      "impact": "minor",
-      "oldVersion": "0.1.0",
-      "newVersion": "0.2.0",
+      "impact": "patch",
+      "oldVersion": "0.2.0",
+      "newVersion": "0.2.1",
       "tagName": "latest",
       "constraints": [
         {
-          "impact": "minor",
-          "reason": "Appears in changelog section :rocket: Enhancement"
-        },
-        {
           "impact": "patch",
-          "reason": "Has dependency `workspace:*` on @gladeai/agent-plugins"
-        },
-        {
-          "impact": "patch",
-          "reason": "Appears in changelog section :house: Internal"
+          "reason": "Appears in changelog section :bug: Bug Fix"
         }
       ],
       "pkgJSONPath": "./packages/agent-plugins-board/package.json"
     }
   },
-  "description": "## Release (2026-12-13)\n\n* @gladeai/agent-plugins 0.2.0 (minor)\n* @gladeai/agent-plugins-board 0.2.0 (minor)\n\n#### :rocket: Enhancement\n* `@gladeai/agent-plugins-board`\n  * [#6](https://github.com/gladeai/agent-plugins/pull/6) Add one-command glade-board setup (auto-provision binary, [board] config, login service) ([@wycats](https://github.com/wycats))\n  * [#5](https://github.com/gladeai/agent-plugins/pull/5) Support hosted Vercel team boards via GLADE_BOARD_TEAM ([@wycats](https://github.com/wycats))\n  * [#2](https://github.com/gladeai/agent-plugins/pull/2) Harden Board delegation preflight, AHP continuation, TOML policies, and Stage 0 Plan-Board RFC ([@wycats](https://github.com/wycats))\n* `@gladeai/agent-plugins`\n  * [#3](https://github.com/gladeai/agent-plugins/pull/3) Add RFC 0004 multi-seat design review protocol (@gladeai/agent-plugins/panel) ([@wycats](https://github.com/wycats))\n\n#### :memo: Documentation\n* [#4](https://github.com/gladeai/agent-plugins/pull/4) Update board-mediation canon for @gladeai/agent-plugins/panel and Board CLI features ([@wycats](https://github.com/wycats))\n\n#### :house: Internal\n* `@gladeai/agent-plugins-board`, `@gladeai/agent-plugins`\n  * [#9](https://github.com/gladeai/agent-plugins/pull/9) Scrub unreleased model codenames and internal mentions before 0.2.0 ([@wycats](https://github.com/wycats))\n* Other\n  * [#7](https://github.com/gladeai/agent-plugins/pull/7) Add root CHANGELOG.md for release-plan ([@wycats](https://github.com/wycats))\n\n#### Committers: 1\n- Yehuda Katz ([@wycats](https://github.com/wycats))\n"
+  "description": "## Release (2026-12-14)\n\n* @gladeai/agent-plugins-board 0.2.1 (patch)\n\n#### :bug: Bug Fix\n* `@gladeai/agent-plugins-board`\n  * [#10](https://github.com/gladeai/agent-plugins/pull/10) Support win32/arm64 in glade-board setup ([@wycats](https://github.com/wycats))\n\n#### Committers: 1\n- Yehuda Katz ([@wycats](https://github.com/wycats))\n"
 }

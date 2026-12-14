@@ -1,5 +1,16 @@
 # Changelog
 
+## Release (2026-12-14)
+
+* @gladeai/agent-plugins-board 0.2.1 (patch)
+
+#### :bug: Bug Fix
+* `@gladeai/agent-plugins-board`
+  * [#10](https://github.com/gladeai/agent-plugins/pull/10) Support win32/arm64 in glade-board setup ([@wycats](https://github.com/wycats))
+
+#### Committers: 1
+- Yehuda Katz ([@wycats](https://github.com/wycats))
+
 ## Release (2026-12-13)
 
 * @gladeai/agent-plugins 0.2.0 (minor)
