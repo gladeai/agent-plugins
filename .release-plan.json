@@ -5,8 +5,8 @@
     },
     "@gladeai/agent-plugins-board": {
       "impact": "minor",
-      "oldVersion": "0.2.2",
-      "newVersion": "0.3.0",
+      "oldVersion": "0.3.0",
+      "newVersion": "0.4.0",
       "tagName": "latest",
       "constraints": [
         {
@@ -17,5 +17,5 @@
       "pkgJSONPath": "./packages/agent-plugins-board/package.json"
     }
   },
-  "description": "## Release (2026-12-14)\n\n* @gladeai/agent-plugins-board 0.3.0 (minor)\n\n#### :rocket: Enhancement\n* `@gladeai/agent-plugins-board`\n  * [#14](https://github.com/gladeai/agent-plugins/pull/14) Auto-run npx vercel login on not_logged_in, preserve [board] team, and format CLI errors cleanly ([@wycats](https://github.com/wycats))\n\n#### Committers: 1\n- Yehuda Katz ([@wycats](https://github.com/wycats))\n"
+  "description": "## Release (2026-12-14)\n\n* @gladeai/agent-plugins-board 0.4.0 (minor)\n\n#### :rocket: Enhancement\n* `@gladeai/agent-plugins-board`\n  * [#16](https://github.com/gladeai/agent-plugins/pull/16) Polish glade-board setup/status output, auto-align targets, and display usage limits ([@wycats](https://github.com/wycats))\n\n#### Committers: 1\n- Yehuda Katz ([@wycats](https://github.com/wycats))\n"
 }
