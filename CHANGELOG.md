@@ -2,6 +2,17 @@
 
 ## Release (2026-12-14)
 
+* @gladeai/agent-plugins-board 0.6.1 (patch)
+
+#### :bug: Bug Fix
+* `@gladeai/agent-plugins-board`
+  * [#29](https://github.com/gladeai/agent-plugins/pull/29) Treat already-registered glade.*@1 schemas as satisfied during setup ([@wycats](https://github.com/wycats))
+
+#### Committers: 1
+- Yehuda Katz ([@wycats](https://github.com/wycats))
+
+## Release (2026-12-14)
+
 * @gladeai/agent-plugins 0.3.0 (minor)
 * @gladeai/agent-plugins-board 0.6.0 (minor)
 
