@@ -1,35 +1,21 @@
 {
   "solution": {
     "@gladeai/agent-plugins": {
-      "impact": "minor",
-      "oldVersion": "0.2.1",
-      "newVersion": "0.3.0",
-      "tagName": "latest",
-      "constraints": [
-        {
-          "impact": "minor",
-          "reason": "Appears in changelog section :rocket: Enhancement"
-        }
-      ],
-      "pkgJSONPath": "./packages/agent-plugins/package.json"
+      "oldVersion": "0.3.0"
     },
     "@gladeai/agent-plugins-board": {
-      "impact": "minor",
-      "oldVersion": "0.5.0",
-      "newVersion": "0.6.0",
+      "impact": "patch",
+      "oldVersion": "0.6.0",
+      "newVersion": "0.6.1",
       "tagName": "latest",
       "constraints": [
         {
-          "impact": "minor",
-          "reason": "Appears in changelog section :rocket: Enhancement"
-        },
-        {
           "impact": "patch",
-          "reason": "Has dependency `workspace:*` on @gladeai/agent-plugins"
+          "reason": "Appears in changelog section :bug: Bug Fix"
         }
       ],
       "pkgJSONPath": "./packages/agent-plugins-board/package.json"
     }
   },
-  "description": "## Release (2026-12-14)\n\n* @gladeai/agent-plugins 0.3.0 (minor)\n* @gladeai/agent-plugins-board 0.6.0 (minor)\n\n#### :rocket: Enhancement\n* `@gladeai/agent-plugins-board`, `@gladeai/agent-plugins`\n  * [#26](https://github.com/gladeai/agent-plugins/pull/26) Add first-class machine identity, opaque run refs, and unified worker supervision ([@wycats](https://github.com/wycats))\n  * [#25](https://github.com/gladeai/agent-plugins/pull/25) Harden replay: never, lease fencing, worker domain policy, and supervisor reconcile ([@wycats](https://github.com/wycats))\n\n#### :memo: Documentation\n* [#27](https://github.com/gladeai/agent-plugins/pull/27) Reconcile RFC 0003, RFC 0004, Plan-Board Stage 0 RFC, and canon docs ([@wycats](https://github.com/wycats))\n\n#### Committers: 1\n- Yehuda Katz ([@wycats](https://github.com/wycats))\n"
+  "description": "## Release (2026-12-14)\n\n* @gladeai/agent-plugins-board 0.6.1 (patch)\n\n#### :bug: Bug Fix\n* `@gladeai/agent-plugins-board`\n  * [#29](https://github.com/gladeai/agent-plugins/pull/29) Treat already-registered glade.*@1 schemas as satisfied during setup ([@wycats](https://github.com/wycats))\n\n#### Committers: 1\n- Yehuda Katz ([@wycats](https://github.com/wycats))\n"
 }
