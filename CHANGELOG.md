@@ -2,6 +2,22 @@
 
 ## Release (2026-12-14)
 
+* @gladeai/agent-plugins 0.3.0 (minor)
+* @gladeai/agent-plugins-board 0.6.0 (minor)
+
+#### :rocket: Enhancement
+* `@gladeai/agent-plugins-board`, `@gladeai/agent-plugins`
+  * [#26](https://github.com/gladeai/agent-plugins/pull/26) Add first-class machine identity, opaque run refs, and unified worker supervision ([@wycats](https://github.com/wycats))
+  * [#25](https://github.com/gladeai/agent-plugins/pull/25) Harden replay: never, lease fencing, worker domain policy, and supervisor reconcile ([@wycats](https://github.com/wycats))
+
+#### :memo: Documentation
+* [#27](https://github.com/gladeai/agent-plugins/pull/27) Reconcile RFC 0003, RFC 0004, Plan-Board Stage 0 RFC, and canon docs ([@wycats](https://github.com/wycats))
+
+#### Committers: 1
+- Yehuda Katz ([@wycats](https://github.com/wycats))
+
+## Release (2026-12-14)
+
 * @gladeai/agent-plugins-board 0.5.0 (minor)
 
 #### :rocket: Enhancement
