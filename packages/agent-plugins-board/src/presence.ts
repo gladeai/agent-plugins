@@ -24,7 +24,10 @@ export interface ReadWorkerPresenceOptions {
 
 export function isWorkerPresenceFresh(
   record: WorkerPresenceRecord,
-  opts: { readonly ttlMs?: number | undefined; readonly nowMs?: number | undefined } = {},
+  opts: {
+    readonly ttlMs?: number | undefined
+    readonly nowMs?: number | undefined
+  } = {},
 ): boolean {
   const updatedMs = Date.parse(record.updatedAt)
   if (!Number.isFinite(updatedMs)) return false

@@ -330,8 +330,16 @@ async function isExistingDirectory(dirPath: string): Promise<boolean> {
 }
 
 export type WorkspaceResolution =
-  | { readonly ok: true; readonly workspace: string; readonly source: 'project_policy' | 'assignment' | 'default' }
-  | { readonly ok: false; readonly reason: string; readonly remediation: string }
+  | {
+      readonly ok: true
+      readonly workspace: string
+      readonly source: 'project_policy' | 'assignment' | 'default'
+    }
+  | {
+      readonly ok: false
+      readonly reason: string
+      readonly remediation: string
+    }
 
 /**
  * Resolve the worker-side execution workspace for an assignment fail-closed:
@@ -386,7 +394,10 @@ export async function resolveWorkerWorkspace(opts: {
     }
   }
 
-  if (opts.defaultWorkspace && (await isExistingDirectory(opts.defaultWorkspace))) {
+  if (
+    opts.defaultWorkspace &&
+    (await isExistingDirectory(opts.defaultWorkspace))
+  ) {
     return { ok: true, workspace: opts.defaultWorkspace, source: 'default' }
   }
 
