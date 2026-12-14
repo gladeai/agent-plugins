@@ -3,7 +3,7 @@
 // `platform: 'browser'` and fails if any `node:*` built-in or Node-only global
 // leaks into the bundle.
 import { isBuiltin } from 'node:module'
-import { join } from 'node:path'
+import { isAbsolute, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
 
@@ -47,6 +47,9 @@ for (const entry of entryPoints) {
         name: 'guard-browser-externals',
         setup(b) {
           b.onResolve({ filter: /^[^./]/ }, (args) => {
+            if (args.kind === 'entry-point' || isAbsolute(args.path)) {
+              return undefined
+            }
             if (args.path.startsWith('node:') || isBuiltin(args.path)) {
               violations.push(
                 `${entry}: forbidden Node built-in "${args.path}" imported from ${args.importer}`,
