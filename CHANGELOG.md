@@ -2,6 +2,17 @@
 
 ## Release (2026-12-14)
 
+* @gladeai/agent-plugins-board 0.3.0 (minor)
+
+#### :rocket: Enhancement
+* `@gladeai/agent-plugins-board`
+  * [#14](https://github.com/gladeai/agent-plugins/pull/14) Auto-run npx vercel login on not_logged_in, preserve [board] team, and format CLI errors cleanly ([@wycats](https://github.com/wycats))
+
+#### Committers: 1
+- Yehuda Katz ([@wycats](https://github.com/wycats))
+
+## Release (2026-12-14)
+
 * @gladeai/agent-plugins-board 0.2.2 (patch)
 
 #### :bug: Bug Fix
