@@ -5,8 +5,8 @@
     },
     "@gladeai/agent-plugins-board": {
       "impact": "patch",
-      "oldVersion": "0.2.0",
-      "newVersion": "0.2.1",
+      "oldVersion": "0.2.1",
+      "newVersion": "0.2.2",
       "tagName": "latest",
       "constraints": [
         {
@@ -17,5 +17,5 @@
       "pkgJSONPath": "./packages/agent-plugins-board/package.json"
     }
   },
-  "description": "## Release (2026-12-14)\n\n* @gladeai/agent-plugins-board 0.2.1 (patch)\n\n#### :bug: Bug Fix\n* `@gladeai/agent-plugins-board`\n  * [#10](https://github.com/gladeai/agent-plugins/pull/10) Support win32/arm64 in glade-board setup ([@wycats](https://github.com/wycats))\n\n#### Committers: 1\n- Yehuda Katz ([@wycats](https://github.com/wycats))\n"
+  "description": "## Release (2026-12-14)\n\n* @gladeai/agent-plugins-board 0.2.2 (patch)\n\n#### :bug: Bug Fix\n* `@gladeai/agent-plugins-board`\n  * [#12](https://github.com/gladeai/agent-plugins/pull/12) Fix Windows setup: zero-admin Startup launcher and Vercel CLI config path ([@wycats](https://github.com/wycats))\n\n#### Committers: 1\n- Yehuda Katz ([@wycats](https://github.com/wycats))\n"
 }

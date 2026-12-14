@@ -2,6 +2,17 @@
 
 ## Release (2026-12-14)
 
+* @gladeai/agent-plugins-board 0.2.2 (patch)
+
+#### :bug: Bug Fix
+* `@gladeai/agent-plugins-board`
+  * [#12](https://github.com/gladeai/agent-plugins/pull/12) Fix Windows setup: zero-admin Startup launcher and Vercel CLI config path ([@wycats](https://github.com/wycats))
+
+#### Committers: 1
+- Yehuda Katz ([@wycats](https://github.com/wycats))
+
+## Release (2026-12-14)
+
 * @gladeai/agent-plugins-board 0.2.1 (patch)
 
 #### :bug: Bug Fix
