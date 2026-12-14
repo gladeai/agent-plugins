@@ -2,6 +2,17 @@
 
 ## Release (2026-12-14)
 
+* @gladeai/agent-plugins-board 0.5.0 (minor)
+
+#### :rocket: Enhancement
+* `@gladeai/agent-plugins-board`
+  * [#22](https://github.com/gladeai/agent-plugins/pull/22) Add worker-side workspace binding and presence TTL heartbeats ([@wycats](https://github.com/wycats))
+
+#### Committers: 1
+- Yehuda Katz ([@wycats](https://github.com/wycats))
+
+## Release (2026-12-14)
+
 * @gladeai/agent-plugins-board 0.4.2 (patch)
 
 #### :bug: Bug Fix
