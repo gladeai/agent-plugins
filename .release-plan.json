@@ -1,21 +1,39 @@
 {
   "solution": {
     "@gladeai/agent-plugins": {
-      "oldVersion": "0.4.0"
-    },
-    "@gladeai/agent-plugins-board": {
-      "impact": "patch",
-      "oldVersion": "0.11.0",
-      "newVersion": "0.11.1",
+      "impact": "minor",
+      "oldVersion": "0.4.0",
+      "newVersion": "0.5.0",
       "tagName": "latest",
       "constraints": [
         {
+          "impact": "minor",
+          "reason": "Appears in changelog section :rocket: Enhancement"
+        }
+      ],
+      "pkgJSONPath": "./packages/agent-plugins/package.json"
+    },
+    "@gladeai/agent-plugins-board": {
+      "impact": "minor",
+      "oldVersion": "0.11.1",
+      "newVersion": "0.12.0",
+      "tagName": "latest",
+      "constraints": [
+        {
+          "impact": "minor",
+          "reason": "Appears in changelog section :rocket: Enhancement"
+        },
+        {
           "impact": "patch",
-          "reason": "Appears in changelog section :bug: Bug Fix"
+          "reason": "Has dependency `workspace:*` on @gladeai/agent-plugins"
+        },
+        {
+          "impact": "patch",
+          "reason": "Appears in changelog section :house: Internal"
         }
       ],
       "pkgJSONPath": "./packages/agent-plugins-board/package.json"
     }
   },
-  "description": "## Release (2026-12-15)\n\n* @gladeai/agent-plugins-board 0.11.1 (patch)\n\n#### :bug: Bug Fix\n* `@gladeai/agent-plugins-board`\n  * [#47](https://github.com/gladeai/agent-plugins/pull/47) Harden Windows setup, bsdtar extraction, supervisor logs, and starter policy seeding ([@wycats](https://github.com/wycats))\n\n#### Committers: 1\n- Yehuda Katz ([@wycats](https://github.com/wycats))\n"
+  "description": "## Release (2026-12-15)\n\n* @gladeai/agent-plugins 0.5.0 (minor)\n* @gladeai/agent-plugins-board 0.12.0 (minor)\n\n#### :rocket: Enhancement\n* `@gladeai/agent-plugins-board`\n  * [#58](https://github.com/gladeai/agent-plugins/pull/58) feat(board): add glade-board fetch and publish commands for worktree checkpoints ([@wycats](https://github.com/wycats))\n  * [#54](https://github.com/gladeai/agent-plugins/pull/54) Drain active worker turns cleanly on supervisor restart ([@wycats](https://github.com/wycats))\n  * [#53](https://github.com/gladeai/agent-plugins/pull/53) Add friendly machine display names and widen colleague summary layout ([@wycats](https://github.com/wycats))\n  * [#52](https://github.com/gladeai/agent-plugins/pull/52) Extract typed BoardCoordinator service with caller-stable idempotency ([@wycats](https://github.com/wycats))\n* `@gladeai/agent-plugins-board`, `@gladeai/agent-plugins`\n  * [#57](https://github.com/gladeai/agent-plugins/pull/57) feat(board): runtime-managed worktrees and thin Git bundle checkpoints ([@wycats](https://github.com/wycats))\n  * [#56](https://github.com/gladeai/agent-plugins/pull/56) Add portable Board attachment support to BoardHandle and @vercel/board adapter ([@wycats](https://github.com/wycats))\n\n#### :memo: Documentation\n* [#55](https://github.com/gladeai/agent-plugins/pull/55) RFC 0005: Runtime-Managed Worktrees and Board Checkpoints (Stage 1) ([@wycats](https://github.com/wycats))\n\n#### :house: Internal\n* `@gladeai/agent-plugins-board`\n  * [#51](https://github.com/gladeai/agent-plugins/pull/51) Split executor.ts into focused preparation and provider runner modules ([@wycats](https://github.com/wycats))\n  * [#50](https://github.com/gladeai/agent-plugins/pull/50) Extract Board worker supervisor into dedicated supervisor.ts module ([@wycats](https://github.com/wycats))\n  * [#49](https://github.com/gladeai/agent-plugins/pull/49) Unify machine-context CLI resolution and billing domain classification ([@wycats](https://github.com/wycats))\n\n#### Committers: 1\n- Yehuda Katz ([@wycats](https://github.com/wycats))\n"
 }
