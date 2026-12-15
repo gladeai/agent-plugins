@@ -2,6 +2,21 @@
 
 ## Release (2026-12-15)
 
+* @gladeai/agent-plugins-board 0.8.0 (minor)
+
+#### :rocket: Enhancement
+* `@gladeai/agent-plugins-board`
+  * [#37](https://github.com/gladeai/agent-plugins/pull/37) Refine setup/status CLI spacing, usage wording, and narrow-width header ([@wycats](https://github.com/wycats))
+
+#### :bug: Bug Fix
+* `@gladeai/agent-plugins-board`
+  * [#38](https://github.com/gladeai/agent-plugins/pull/38) Fail closed on missing, empty, or malformed project policies ([@wycats](https://github.com/wycats))
+
+#### Committers: 1
+- Yehuda Katz ([@wycats](https://github.com/wycats))
+
+## Release (2026-12-15)
+
 * @gladeai/agent-plugins-board 0.7.1 (patch)
 
 #### :bug: Bug Fix
