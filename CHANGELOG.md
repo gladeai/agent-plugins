@@ -1,5 +1,16 @@
 # Changelog
 
+## Release (2026-12-15)
+
+* @gladeai/agent-plugins-board 0.7.1 (patch)
+
+#### :bug: Bug Fix
+* `@gladeai/agent-plugins-board`
+  * [#35](https://github.com/gladeai/agent-plugins/pull/35) Pin agent-delegation v0.4.3 and clarify usage label ([@wycats](https://github.com/wycats))
+
+#### Committers: 1
+- Yehuda Katz ([@wycats](https://github.com/wycats))
+
 ## Release (2026-12-14)
 
 * @gladeai/agent-plugins 0.3.1 (patch)
