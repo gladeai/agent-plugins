@@ -4,18 +4,18 @@
       "oldVersion": "0.4.0"
     },
     "@gladeai/agent-plugins-board": {
-      "impact": "minor",
-      "oldVersion": "0.10.0",
-      "newVersion": "0.11.0",
+      "impact": "patch",
+      "oldVersion": "0.11.0",
+      "newVersion": "0.11.1",
       "tagName": "latest",
       "constraints": [
         {
-          "impact": "minor",
-          "reason": "Appears in changelog section :rocket: Enhancement"
+          "impact": "patch",
+          "reason": "Appears in changelog section :bug: Bug Fix"
         }
       ],
       "pkgJSONPath": "./packages/agent-plugins-board/package.json"
     }
   },
-  "description": "## Release (2026-12-15)\n\n* @gladeai/agent-plugins-board 0.11.0 (minor)\n\n#### :rocket: Enhancement\n* `@gladeai/agent-plugins-board`\n  * [#45](https://github.com/gladeai/agent-plugins/pull/45) Add board_list_threads and ambient cross-machine project overlap awareness ([@wycats](https://github.com/wycats))\n\n#### Committers: 1\n- Yehuda Katz ([@wycats](https://github.com/wycats))\n"
+  "description": "## Release (2026-12-15)\n\n* @gladeai/agent-plugins-board 0.11.1 (patch)\n\n#### :bug: Bug Fix\n* `@gladeai/agent-plugins-board`\n  * [#47](https://github.com/gladeai/agent-plugins/pull/47) Harden Windows setup, bsdtar extraction, supervisor logs, and starter policy seeding ([@wycats](https://github.com/wycats))\n\n#### Committers: 1\n- Yehuda Katz ([@wycats](https://github.com/wycats))\n"
 }

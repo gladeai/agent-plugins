@@ -2,6 +2,17 @@
 
 ## Release (2026-12-15)
 
+* @gladeai/agent-plugins-board 0.11.1 (patch)
+
+#### :bug: Bug Fix
+* `@gladeai/agent-plugins-board`
+  * [#47](https://github.com/gladeai/agent-plugins/pull/47) Harden Windows setup, bsdtar extraction, supervisor logs, and starter policy seeding ([@wycats](https://github.com/wycats))
+
+#### Committers: 1
+- Yehuda Katz ([@wycats](https://github.com/wycats))
+
+## Release (2026-12-15)
+
 * @gladeai/agent-plugins-board 0.11.0 (minor)
 
 #### :rocket: Enhancement
