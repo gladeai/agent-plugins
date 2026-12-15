@@ -15,6 +15,7 @@
 
 ## Stage 1: Proposal
 - [`0002-eve-host-seam`](0002-eve-host-seam.md) — Programmatic host seam with `@eve/core`, `defineHarness` v2, and `definePlatform` *(Epic #1)*
+- [`0005-worktree-checkpoints`](0005-worktree-checkpoints.md) — Runtime-managed ephemeral worktrees, thin Git bundle checkpoints over Board attachments, and explicit `fetch` / `publish` promotion
 
 ## Stage 0: Ideas (`docs/rfcs/ideas/`)
 - [`declared-skills-metadata`](ideas/declared-skills-metadata.md) — Static declared skills metadata on plugin snapshots and artifacts
