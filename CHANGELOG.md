@@ -2,6 +2,22 @@
 
 ## Release (2026-12-15)
 
+* @gladeai/agent-plugins 0.4.0 (minor)
+* @gladeai/agent-plugins-board 0.10.0 (minor)
+
+#### :rocket: Enhancement
+* `@gladeai/agent-plugins-board`, `@gladeai/agent-plugins`
+  * [#42](https://github.com/gladeai/agent-plugins/pull/42) Add workspaceMode: none, presence versions, and glade-board update ([@wycats](https://github.com/wycats))
+
+#### :bug: Bug Fix
+* `@gladeai/agent-plugins-board`
+  * [#43](https://github.com/gladeai/agent-plugins/pull/43) Resume Codex follow-ups on the original Board thread ([@wycats](https://github.com/wycats))
+
+#### Committers: 1
+- Yehuda Katz ([@wycats](https://github.com/wycats))
+
+## Release (2026-12-15)
+
 * @gladeai/agent-plugins-board 0.9.0 (minor)
 
 #### :rocket: Enhancement
