@@ -2,21 +2,25 @@
   "solution": {
     "@gladeai/agent-plugins": {
       "impact": "minor",
-      "oldVersion": "0.4.0",
-      "newVersion": "0.5.0",
+      "oldVersion": "0.5.0",
+      "newVersion": "0.6.0",
       "tagName": "latest",
       "constraints": [
         {
           "impact": "minor",
           "reason": "Appears in changelog section :rocket: Enhancement"
+        },
+        {
+          "impact": "patch",
+          "reason": "Appears in changelog section :bug: Bug Fix"
         }
       ],
       "pkgJSONPath": "./packages/agent-plugins/package.json"
     },
     "@gladeai/agent-plugins-board": {
       "impact": "minor",
-      "oldVersion": "0.11.1",
-      "newVersion": "0.12.0",
+      "oldVersion": "0.12.0",
+      "newVersion": "0.13.0",
       "tagName": "latest",
       "constraints": [
         {
@@ -29,11 +33,15 @@
         },
         {
           "impact": "patch",
+          "reason": "Appears in changelog section :bug: Bug Fix"
+        },
+        {
+          "impact": "patch",
           "reason": "Appears in changelog section :house: Internal"
         }
       ],
       "pkgJSONPath": "./packages/agent-plugins-board/package.json"
     }
   },
-  "description": "## Release (2026-12-15)\n\n* @gladeai/agent-plugins 0.5.0 (minor)\n* @gladeai/agent-plugins-board 0.12.0 (minor)\n\n#### :rocket: Enhancement\n* `@gladeai/agent-plugins-board`\n  * [#58](https://github.com/gladeai/agent-plugins/pull/58) feat(board): add glade-board fetch and publish commands for worktree checkpoints ([@wycats](https://github.com/wycats))\n  * [#54](https://github.com/gladeai/agent-plugins/pull/54) Drain active worker turns cleanly on supervisor restart ([@wycats](https://github.com/wycats))\n  * [#53](https://github.com/gladeai/agent-plugins/pull/53) Add friendly machine display names and widen colleague summary layout ([@wycats](https://github.com/wycats))\n  * [#52](https://github.com/gladeai/agent-plugins/pull/52) Extract typed BoardCoordinator service with caller-stable idempotency ([@wycats](https://github.com/wycats))\n* `@gladeai/agent-plugins-board`, `@gladeai/agent-plugins`\n  * [#57](https://github.com/gladeai/agent-plugins/pull/57) feat(board): runtime-managed worktrees and thin Git bundle checkpoints ([@wycats](https://github.com/wycats))\n  * [#56](https://github.com/gladeai/agent-plugins/pull/56) Add portable Board attachment support to BoardHandle and @vercel/board adapter ([@wycats](https://github.com/wycats))\n\n#### :memo: Documentation\n* [#55](https://github.com/gladeai/agent-plugins/pull/55) RFC 0005: Runtime-Managed Worktrees and Board Checkpoints (Stage 1) ([@wycats](https://github.com/wycats))\n\n#### :house: Internal\n* `@gladeai/agent-plugins-board`\n  * [#51](https://github.com/gladeai/agent-plugins/pull/51) Split executor.ts into focused preparation and provider runner modules ([@wycats](https://github.com/wycats))\n  * [#50](https://github.com/gladeai/agent-plugins/pull/50) Extract Board worker supervisor into dedicated supervisor.ts module ([@wycats](https://github.com/wycats))\n  * [#49](https://github.com/gladeai/agent-plugins/pull/49) Unify machine-context CLI resolution and billing domain classification ([@wycats](https://github.com/wycats))\n\n#### Committers: 1\n- Yehuda Katz ([@wycats](https://github.com/wycats))\n"
+  "description": "## Release (2026-12-15)\n\n* @gladeai/agent-plugins 0.6.0 (minor)\n* @gladeai/agent-plugins-board 0.13.0 (minor)\n\n#### :rocket: Enhancement\n* `@gladeai/agent-plugins-board`, `@gladeai/agent-plugins`\n  * [#63](https://github.com/gladeai/agent-plugins/pull/63) Add origin provenance and reviewer ownership to glade.assignment@1 ([@wycats](https://github.com/wycats))\n  * [#60](https://github.com/gladeai/agent-plugins/pull/60) fix(board): full verdict bodies, missing-workspace hold, AHP launch serialization, and CLI subcommands ([@wycats](https://github.com/wycats))\n\n#### :bug: Bug Fix\n* `@gladeai/agent-plugins-board`, `@gladeai/agent-plugins`\n  * [#64](https://github.com/gladeai/agent-plugins/pull/64) fix(board): close remaining Round 2 review blockers (post-started fencing, reconciliation hold, CommonMark fences, atomic review) ([@wycats](https://github.com/wycats))\n  * [#62](https://github.com/gladeai/agent-plugins/pull/62) fix(board): harden lease dispatch boundary, AHP uncertain/retry handling, fence repair, and review idempotency ([@wycats](https://github.com/wycats))\n\n#### :memo: Documentation\n* [#61](https://github.com/gladeai/agent-plugins/pull/61) docs(rfc): amend RFC 0003 for verdict prose projection, missing_workspace hold, and proven-unsent retries ([@wycats](https://github.com/wycats))\n\n#### :house: Internal\n* `@gladeai/agent-plugins-board`\n  * [#65](https://github.com/gladeai/agent-plugins/pull/65) chore(board): bump default agent-delegation pin to v0.4.6 ([@wycats](https://github.com/wycats))\n\n#### Committers: 1\n- Yehuda Katz ([@wycats](https://github.com/wycats))\n"
 }
