@@ -394,7 +394,7 @@ test('fetchThreadCheckpoint and publishThreadCheckpoint honor publish policy and
     const coordRepo = join(root, 'coord-repo')
     const gladeRoot = join(root, 'glade-root')
 
-    await execFile('git', ['init', '--bare', bareOrigin])
+    await execFile('git', ['init', '--bare', '-b', 'main', bareOrigin])
     const baseOid = await createSampleRepo(sourceRepo)
     await git(sourceRepo, 'remote', 'add', 'origin', bareOrigin)
     await git(sourceRepo, 'push', '-u', 'origin', 'main')
