@@ -42,6 +42,8 @@ async function runHardenedGit(
     'core.fsmonitor=false',
     '-c',
     'core.longpaths=true',
+    '-c',
+    'core.autocrlf=false',
     ...args,
   ]
   const res = await runSubprocess('git', fullArgs, {
