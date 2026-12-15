@@ -120,7 +120,13 @@ test('worktree checkpoint round-trip: materialize, edit, export thin bundle, imp
     const targetRepo = join(root, 'target-repo')
     const gladeRoot = join(root, 'glade-root')
     const baseOid = await createSampleRepo(sourceRepo)
-    await execFile('git', ['clone', sourceRepo, targetRepo])
+    await execFile('git', [
+      '-c',
+      'core.autocrlf=false',
+      'clone',
+      sourceRepo,
+      targetRepo,
+    ])
 
     const mat = await materializeAttemptWorktree({
       gladeRootDir: gladeRoot,
@@ -260,7 +266,13 @@ test('runWorkerTask uploads worktree checkpoint attachment onto Board verdict an
     const targetRepo = join(root, 'target-repo')
     const gladeRoot = join(root, 'glade-root')
     const baseOid = await createSampleRepo(sourceRepo)
-    await execFile('git', ['clone', sourceRepo, targetRepo])
+    await execFile('git', [
+      '-c',
+      'core.autocrlf=false',
+      'clone',
+      sourceRepo,
+      targetRepo,
+    ])
 
     const { handle } = srv
     const msg = await createAssignment(handle, 'delegation/sample', {
