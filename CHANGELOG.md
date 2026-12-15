@@ -2,6 +2,17 @@
 
 ## Release (2026-12-15)
 
+* @gladeai/agent-plugins-board 0.11.0 (minor)
+
+#### :rocket: Enhancement
+* `@gladeai/agent-plugins-board`
+  * [#45](https://github.com/gladeai/agent-plugins/pull/45) Add board_list_threads and ambient cross-machine project overlap awareness ([@wycats](https://github.com/wycats))
+
+#### Committers: 1
+- Yehuda Katz ([@wycats](https://github.com/wycats))
+
+## Release (2026-12-15)
+
 * @gladeai/agent-plugins 0.4.0 (minor)
 * @gladeai/agent-plugins-board 0.10.0 (minor)
 

@@ -1,39 +1,21 @@
 {
   "solution": {
     "@gladeai/agent-plugins": {
-      "impact": "minor",
-      "oldVersion": "0.3.1",
-      "newVersion": "0.4.0",
-      "tagName": "latest",
-      "constraints": [
-        {
-          "impact": "minor",
-          "reason": "Appears in changelog section :rocket: Enhancement"
-        }
-      ],
-      "pkgJSONPath": "./packages/agent-plugins/package.json"
+      "oldVersion": "0.4.0"
     },
     "@gladeai/agent-plugins-board": {
       "impact": "minor",
-      "oldVersion": "0.9.0",
-      "newVersion": "0.10.0",
+      "oldVersion": "0.10.0",
+      "newVersion": "0.11.0",
       "tagName": "latest",
       "constraints": [
         {
           "impact": "minor",
           "reason": "Appears in changelog section :rocket: Enhancement"
-        },
-        {
-          "impact": "patch",
-          "reason": "Has dependency `workspace:*` on @gladeai/agent-plugins"
-        },
-        {
-          "impact": "patch",
-          "reason": "Appears in changelog section :bug: Bug Fix"
         }
       ],
       "pkgJSONPath": "./packages/agent-plugins-board/package.json"
     }
   },
-  "description": "## Release (2026-12-15)\n\n* @gladeai/agent-plugins 0.4.0 (minor)\n* @gladeai/agent-plugins-board 0.10.0 (minor)\n\n#### :rocket: Enhancement\n* `@gladeai/agent-plugins-board`, `@gladeai/agent-plugins`\n  * [#42](https://github.com/gladeai/agent-plugins/pull/42) Add workspaceMode: none, presence versions, and glade-board update ([@wycats](https://github.com/wycats))\n\n#### :bug: Bug Fix\n* `@gladeai/agent-plugins-board`\n  * [#43](https://github.com/gladeai/agent-plugins/pull/43) Resume Codex follow-ups on the original Board thread ([@wycats](https://github.com/wycats))\n\n#### Committers: 1\n- Yehuda Katz ([@wycats](https://github.com/wycats))\n"
+  "description": "## Release (2026-12-15)\n\n* @gladeai/agent-plugins-board 0.11.0 (minor)\n\n#### :rocket: Enhancement\n* `@gladeai/agent-plugins-board`\n  * [#45](https://github.com/gladeai/agent-plugins/pull/45) Add board_list_threads and ambient cross-machine project overlap awareness ([@wycats](https://github.com/wycats))\n\n#### Committers: 1\n- Yehuda Katz ([@wycats](https://github.com/wycats))\n"
 }
