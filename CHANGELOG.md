@@ -2,6 +2,33 @@
 
 ## Release (2026-12-15)
 
+* @gladeai/agent-plugins 0.5.0 (minor)
+* @gladeai/agent-plugins-board 0.12.0 (minor)
+
+#### :rocket: Enhancement
+* `@gladeai/agent-plugins-board`
+  * [#58](https://github.com/gladeai/agent-plugins/pull/58) feat(board): add glade-board fetch and publish commands for worktree checkpoints ([@wycats](https://github.com/wycats))
+  * [#54](https://github.com/gladeai/agent-plugins/pull/54) Drain active worker turns cleanly on supervisor restart ([@wycats](https://github.com/wycats))
+  * [#53](https://github.com/gladeai/agent-plugins/pull/53) Add friendly machine display names and widen colleague summary layout ([@wycats](https://github.com/wycats))
+  * [#52](https://github.com/gladeai/agent-plugins/pull/52) Extract typed BoardCoordinator service with caller-stable idempotency ([@wycats](https://github.com/wycats))
+* `@gladeai/agent-plugins-board`, `@gladeai/agent-plugins`
+  * [#57](https://github.com/gladeai/agent-plugins/pull/57) feat(board): runtime-managed worktrees and thin Git bundle checkpoints ([@wycats](https://github.com/wycats))
+  * [#56](https://github.com/gladeai/agent-plugins/pull/56) Add portable Board attachment support to BoardHandle and @vercel/board adapter ([@wycats](https://github.com/wycats))
+
+#### :memo: Documentation
+* [#55](https://github.com/gladeai/agent-plugins/pull/55) RFC 0005: Runtime-Managed Worktrees and Board Checkpoints (Stage 1) ([@wycats](https://github.com/wycats))
+
+#### :house: Internal
+* `@gladeai/agent-plugins-board`
+  * [#51](https://github.com/gladeai/agent-plugins/pull/51) Split executor.ts into focused preparation and provider runner modules ([@wycats](https://github.com/wycats))
+  * [#50](https://github.com/gladeai/agent-plugins/pull/50) Extract Board worker supervisor into dedicated supervisor.ts module ([@wycats](https://github.com/wycats))
+  * [#49](https://github.com/gladeai/agent-plugins/pull/49) Unify machine-context CLI resolution and billing domain classification ([@wycats](https://github.com/wycats))
+
+#### Committers: 1
+- Yehuda Katz ([@wycats](https://github.com/wycats))
+
+## Release (2026-12-15)
+
 * @gladeai/agent-plugins-board 0.11.1 (patch)
 
 #### :bug: Bug Fix
