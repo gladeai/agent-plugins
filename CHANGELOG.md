@@ -2,6 +2,17 @@
 
 ## Release (2026-12-15)
 
+* @gladeai/agent-plugins-board 0.9.0 (minor)
+
+#### :rocket: Enhancement
+* `@gladeai/agent-plugins-board`
+  * [#40](https://github.com/gladeai/agent-plugins/pull/40) Sync organization billing policies across machines via Board ([@wycats](https://github.com/wycats))
+
+#### Committers: 1
+- Yehuda Katz ([@wycats](https://github.com/wycats))
+
+## Release (2026-12-15)
+
 * @gladeai/agent-plugins-board 0.8.0 (minor)
 
 #### :rocket: Enhancement

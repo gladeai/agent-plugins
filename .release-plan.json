@@ -5,21 +5,17 @@
     },
     "@gladeai/agent-plugins-board": {
       "impact": "minor",
-      "oldVersion": "0.7.1",
-      "newVersion": "0.8.0",
+      "oldVersion": "0.8.0",
+      "newVersion": "0.9.0",
       "tagName": "latest",
       "constraints": [
         {
           "impact": "minor",
           "reason": "Appears in changelog section :rocket: Enhancement"
-        },
-        {
-          "impact": "patch",
-          "reason": "Appears in changelog section :bug: Bug Fix"
         }
       ],
       "pkgJSONPath": "./packages/agent-plugins-board/package.json"
     }
   },
-  "description": "## Release (2026-12-15)\n\n* @gladeai/agent-plugins-board 0.8.0 (minor)\n\n#### :rocket: Enhancement\n* `@gladeai/agent-plugins-board`\n  * [#37](https://github.com/gladeai/agent-plugins/pull/37) Refine setup/status CLI spacing, usage wording, and narrow-width header ([@wycats](https://github.com/wycats))\n\n#### :bug: Bug Fix\n* `@gladeai/agent-plugins-board`\n  * [#38](https://github.com/gladeai/agent-plugins/pull/38) Fail closed on missing, empty, or malformed project policies ([@wycats](https://github.com/wycats))\n\n#### Committers: 1\n- Yehuda Katz ([@wycats](https://github.com/wycats))\n"
+  "description": "## Release (2026-12-15)\n\n* @gladeai/agent-plugins-board 0.9.0 (minor)\n\n#### :rocket: Enhancement\n* `@gladeai/agent-plugins-board`\n  * [#40](https://github.com/gladeai/agent-plugins/pull/40) Sync organization billing policies across machines via Board ([@wycats](https://github.com/wycats))\n\n#### Committers: 1\n- Yehuda Katz ([@wycats](https://github.com/wycats))\n"
 }
