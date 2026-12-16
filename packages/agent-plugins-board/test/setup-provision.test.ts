@@ -124,6 +124,23 @@ fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210 *agent-delegati
     assert.ok(plist.includes('work &amp; home/targets.toml'))
     assert.match(plist, /<string>--remote<\/string>/)
     assert.match(plist, /<string>com\.gladeai\.glade-board<\/string>/)
+
+    const managedPlist = buildMacLaunchdPlist({
+      nodePath: '/usr/local/bin/node',
+      cliPath: '/opt/glade-board/cli.js',
+      launcherPath: '/tmp/home/.local/bin/glade-board',
+      remote: true,
+      stdoutLog: '/tmp/out.log',
+      stderrLog: '/tmp/err.log',
+      pathEnv: '/usr/local/bin:/usr/bin',
+      homeDir: '/tmp/home',
+      workingDir: '/tmp/home',
+    })
+    assert.match(
+      managedPlist,
+      /<key>ProgramArguments<\/key>\s*<array>\s*<string>\/tmp\/home\/\.local\/bin\/glade-board<\/string>\s*<string>up<\/string>\s*<string>--remote<\/string>\s*<\/array>/,
+    )
+    assert.doesNotMatch(managedPlist, /\/opt\/glade-board\/cli\.js/)
   })
 
   it('automatically aligns legacy personal target names and adds canonical aliases', async () => {
