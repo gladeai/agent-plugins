@@ -1,5 +1,16 @@
 # Changelog
 
+## Release (2026-12-16)
+
+* @gladeai/agent-plugins-board 0.14.0 (minor)
+
+#### :rocket: Enhancement
+* `@gladeai/agent-plugins-board`
+  * [#32](https://github.com/gladeai/agent-plugins/pull/32) feat(board): add glade-board inspect with delegation thread projector ([@wycats](https://github.com/wycats))
+
+#### Committers: 1
+- Yehuda Katz ([@wycats](https://github.com/wycats))
+
 ## Release (2026-12-15)
 
 * @gladeai/agent-plugins 0.6.0 (minor)
