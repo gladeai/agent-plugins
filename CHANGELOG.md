@@ -2,6 +2,31 @@
 
 ## Release (2026-12-15)
 
+* @gladeai/agent-plugins 0.6.0 (minor)
+* @gladeai/agent-plugins-board 0.13.0 (minor)
+
+#### :rocket: Enhancement
+* `@gladeai/agent-plugins-board`, `@gladeai/agent-plugins`
+  * [#63](https://github.com/gladeai/agent-plugins/pull/63) Add origin provenance and reviewer ownership to glade.assignment@1 ([@wycats](https://github.com/wycats))
+  * [#60](https://github.com/gladeai/agent-plugins/pull/60) fix(board): full verdict bodies, missing-workspace hold, AHP launch serialization, and CLI subcommands ([@wycats](https://github.com/wycats))
+
+#### :bug: Bug Fix
+* `@gladeai/agent-plugins-board`, `@gladeai/agent-plugins`
+  * [#64](https://github.com/gladeai/agent-plugins/pull/64) fix(board): close remaining Round 2 review blockers (post-started fencing, reconciliation hold, CommonMark fences, atomic review) ([@wycats](https://github.com/wycats))
+  * [#62](https://github.com/gladeai/agent-plugins/pull/62) fix(board): harden lease dispatch boundary, AHP uncertain/retry handling, fence repair, and review idempotency ([@wycats](https://github.com/wycats))
+
+#### :memo: Documentation
+* [#61](https://github.com/gladeai/agent-plugins/pull/61) docs(rfc): amend RFC 0003 for verdict prose projection, missing_workspace hold, and proven-unsent retries ([@wycats](https://github.com/wycats))
+
+#### :house: Internal
+* `@gladeai/agent-plugins-board`
+  * [#65](https://github.com/gladeai/agent-plugins/pull/65) chore(board): bump default agent-delegation pin to v0.4.6 ([@wycats](https://github.com/wycats))
+
+#### Committers: 1
+- Yehuda Katz ([@wycats](https://github.com/wycats))
+
+## Release (2026-12-15)
+
 * @gladeai/agent-plugins 0.5.0 (minor)
 * @gladeai/agent-plugins-board 0.12.0 (minor)
 
