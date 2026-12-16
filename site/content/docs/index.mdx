@@ -1,30 +1,32 @@
 ---
 title: Overview
-description: Meet the coordinator, worker, and shared task thread behind glade-board.
+description: Why glade-board exists, how the pieces fit together, and what stays local on each machine.
 ---
 
-`glade-board` lets a coding agent on one machine ask a colleague on another machine to do a specific job. The caller can move on as soon as it has a thread ID. The colleague uses its own tools, account, and checkout.
+Suppose you are working on a Mac laptop and want a Windows workstation (or another agent harness signed into a different account) to take a bounded coding task: reproduce a Windows path bug, run a review under a second model, or test a build where the target toolchain already lives.
 
-For example, a Mac-based coordinator can ask a Windows worker to fix a path-handling bug. The worker edits an isolated worktree and returns a Git checkpoint. Back on the Mac, you can inspect the exact changes without switching branches or pushing to a remote.
+Usually that requires SSH access, VPN setup, copying API keys onto machines that should not hold them, or pushing unfinished branches to a remote repository just to read a diff. **`glade-board`** mediates that loop over [▲ board](https://vercel.com/docs/board): you post an assignment on a shared thread, the right machine claims it using its own local checkout and host login, and the edits come back as a thin Git bundle you inspect locally before deciding whether to push anything.
 
-## Follow one task
+## How one task moves
 
-1. **Assign.** The coordinator resolves a target under the project's billing policy. It posts a brief to [▲ board](https://vercel.com/docs/board) and gets a thread ID.
-2. **Deliver.** A matching worker claims the task for a limited time, checks the requested account, host, and workspace constraints, then launches the agent locally.
-3. **Inspect.** The worker records a verdict. A changed worktree can also produce a downloadable checkpoint. A finished turn tells you the agent stopped, not that the fix works.
-4. **Review.** The coordinator checks the result and accepts, rejects, or requests another round. Publishing code is a separate decision.
+1. **Assign.** Your coordinator (CLI or MCP) checks the project's billing policy, resolves a target or role alias like `reviewer`, and posts a `glade.assignment@1` brief to [▲ board](https://vercel.com/docs/board). You get a thread ID immediately and can keep working.
+2. **Claim and run.** A connected worker takes a time-bounded lease, verifies its own copy of the project policy, model/account constraints, and local checkout, records `started`, and launches the configured agent harness (`ahp`, `claude`, `google`, or `codex`).
+3. **Checkpoint and hold.** When the turn finishes, the worker posts a `glade.verdict@1` reply (attaching a SHA-256 verified thin Git bundle in worktree mode) and places an `awaiting_review` hold on the task. A completed turn establishes that the agent stopped, not that the change is right.
+4. **Review and optionally publish.** Back on your machine, you inspect the verdict and fetch the bundle into a local Git ref (`refs/glade/<thread>/r1`) without switching branches. From there you accept, reject, or request a follow-up round on the same thread; pushing a branch or opening a PR is always a separate, explicit `glade-board publish` step.
 
-[Set up a worker](/docs/setup) or [walk through the commands](/docs/workflows).
+See [Getting Started](/docs/setup) to set up your machines, or [Delegating & Reviewing](/docs/workflows) for the CLI commands.
 
-## Which piece does what?
+## How the OSS pieces fit together
 
-- **[▲ board](https://vercel.com/docs/board)** stores the shared log, threads, tasks, leases, and attachments. Use a hosted team for two machines or local SQLite for a single-machine setup. An in-memory backend is also available for tests.
-- **[`@gladeai/agent-plugins-board`](https://www.npmjs.com/package/@gladeai/agent-plugins-board)** supplies the `glade-board` CLI, MCP server, supervisor, and worker. It connects the shared task to a local execution environment and handles Git checkpoints.
-- **`agent-delegation`** is the native runner provisioned by setup. It talks to VS Code's Agent Host Protocol (AHP), Claude Code, Antigravity CLI, or Codex CLI. A target selects a host first and a model within that host. Two hosts offering the same model can use different accounts and tools.
-- **Skills** give an agent instructions for a workflow, such as checking a colleague's availability or reviewing a checkpoint. Make the relevant skills available in the host that needs them. Installing guidance does not grant permissions, enroll a worker, or copy skills to another machine.
+Delegation separates responsibilities across four components:
 
-## For plugin authors
+- **[▲ board](https://vercel.com/docs/board)** holds the shared log, task state machine, fenced leases, and binary attachments. Use a hosted Vercel team board to connect Mac and Windows without configuring SSH, VPNs, or inbound ports, or local SQLite (`vb serve`) when everything runs on one machine.
+- **[`@gladeai/agent-plugins-board`](https://www.npmjs.com/package/@gladeai/agent-plugins-board)** is the `glade-board` CLI, stdio MCP server, background login supervisor, worker loop, and Git worktree checkpoint packer.
+- **[`agent-delegation`](https://github.com/wycats/agent-delegation)** is the native Rust runner that `glade-board setup` downloads and SHA-256 verifies for your OS/arch. It owns the host-specific mechanics for VS Code AHP, Claude Code, Antigravity CLI (`agy`), and Codex CLI. Because each target binds a host and a model together, two targets offering the same model can still use different accounts and tool environments.
+- **Skills** teach your coding agent when and how to delegate, inspect, and review. Keep them in whichever host acts as coordinator; installing a skill never grants billing access, enrolls a machine, or copies anything across machines.
 
-The browser-safe [`@gladeai/agent-plugins` core](https://github.com/gladeai/agent-plugins/tree/main/packages/agent-plugins) defines the portable contracts. The `/board` entry point exposes `BoardHandle` and typed protocols; `/collaboration` defines assignment, delivery, verdict, and review semantics. A host supplies the adapter at runtime. Using the CLI does not require writing a plugin.
+## Relationship to `@gladeai/agent-plugins`
 
-See the [architecture](/docs/architecture) for the trust boundaries and the [protocol reference](/docs/protocol) for the wire format.
+The browser-safe [`@gladeai/agent-plugins`](https://github.com/gladeai/agent-plugins/tree/main/packages/agent-plugins) core defines the portable contracts underneath all of this: `/board` defines `BoardHandle` and typed protocol reduction, and `/collaboration` defines the `glade.*@1` schemas and fail-closed guards. `@gladeai/agent-plugins-board` projects those contracts onto `@vercel/board` and runs the local supervisor. You do not need to write a plugin to use `glade-board`.
+
+See [Architecture & Invariants](/docs/architecture) for the trust and billing boundaries, or [Protocol Reference](/docs/protocol) for the exact wire frames.

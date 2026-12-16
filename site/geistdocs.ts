@@ -2,7 +2,7 @@ import { defineConfig } from '@vercel/geistdocs/config'
 
 export const title = 'glade-board — Cross-Machine Agent Delegation'
 export const description =
-  'Delegate a coding task to another machine, inspect the result, and bring the changes home without pushing a branch.'
+  'Run coding agents across your machines over Vercel board without sharing filesystems or credentials, and without pushing throwaway branches.'
 const host = process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL
 export const siteUrl = host ? new URL(host.includes('://') ? host : `https://${host}`).origin : undefined
 
@@ -25,13 +25,13 @@ export const config = defineConfig({
   agent: {
     product: { name: 'glade-board', description, category: 'Developer tools' },
     instructions: [
-      'Check project billing policy and worker availability before delegating.',
-      'Inspect the verdict and actual changes before reviewing. Publish only on explicit request.',
+      'Check project billing policy and live worker presence before delegating.',
+      'Inspect the verdict and fetched diff before settling a task; push or open a PR only when explicitly asked.',
     ],
     links: [
       { label: 'Getting started', href: '/docs/setup' },
-      { label: 'Delegate and review', href: '/docs/workflows' },
-      { label: 'Checkpoint handoff', href: '/docs/worktrees' },
+      { label: 'Delegating & reviewing', href: '/docs/workflows' },
+      { label: 'Worktrees & checkpoints', href: '/docs/worktrees' },
       { label: 'Protocol reference', href: '/docs/protocol' },
     ],
   },

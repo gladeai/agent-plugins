@@ -1,67 +1,84 @@
 ---
 title: Delegating, Reviewing & Multi-Round Threads
 navTitle: Delegating & Reviewing
-description: Send a brief, read the verdict, and decide whether to settle or continue the thread.
+description: Send a bounded brief, inspect the verdict and diff, and settle or continue on the same thread.
 ---
 
-A **thread** follows one task across rounds. Each round has its own **assignment**, and each worker attempt has its own delivery history. Keep the thread ID for inspection and the verdict **message ID** for review. They are not interchangeable.
+One **thread** tracks a piece of work across all of its review rounds. Each round adds a new **assignment**, and each worker run records its own delivery and verdict messages. Keep two IDs straight: the **thread ID** identifies the task for `inspect` and `review`, while the **verdict message ID** pins the exact turn you are accepting, rejecting, or following up on.
 
-## Delegate a bounded task
+## Sending a first task
 
-After [setup](/docs/setup), run `glade-board status --verbose`. Replace the project, target, and machine ID below with a ready combination. This first example uses a scratch directory, so it needs no repository checkout.
+Run `glade-board status --verbose` to see which colleagues and machines are currently ready. To test the round-trip without needing a repository checkout on the worker, start with `--workspace-mode none` (which runs in an empty scratch directory):
 
 ```sh
-glade-board delegate --project example/app --colleague personal-codex --machine win:studio --workspace-mode none --summary "Propose three Windows path edge cases. Return inputs and expected outputs."
+glade-board delegate \
+  --project example/app \
+  --colleague personal-codex \
+  --machine win:WORKSTATION \
+  --workspace-mode none \
+  --summary "Propose three Windows path edge cases with inputs and expected outputs."
 ```
 
-The command returns a thread ID, assignment ID, and channel immediately. An alias such as `reviewer` also works when the project has an allowed mapping. Omit `--machine` to let any eligible worker for that target claim the task.
+`delegate` prints the thread ID, assignment ID, and channel and returns right away. You can pass a role alias like `reviewer` instead of a concrete target name whenever the project's billing policy allows it, or omit `--machine` to let any healthy machine serving that target pick it up.
 
-- Use `--summary-file brief.txt` instead of `--summary` for multiline instructions. Include the acceptance criteria and allowed changes. The brief is shared with thread readers.
-- For a caller that may retry a request, supply a unique `--assignment-id` up front and reuse it only for that same request. A new ID means new work.
-- `--workspace-mode required` (the default) uses the worker's actual checkout. For edits, prefer [an isolated worktree](/docs/worktrees). Omit `--workspace` across machines: the destination resolves its own path.
+When scripting or sending longer briefs:
 
-## Inspect the result
+- **Use `--summary-file brief.txt`** for multiline prompts so shell quoting does not mangle code blocks. Write explicit acceptance criteria; everything in the brief is visible to thread readers.
+- **Pass a stable `--assignment-id`** if a script or wrapper might retry the command. Reusing the same ID deduplicates retries; minting a new ID starts new work.
+- **Pick the right workspace mode:** `--workspace-mode required` (the default) runs directly in the worker's checkout, which is fine for read-only analysis; for code edits, use [`--workspace-mode worktree`](/docs/worktrees). Do not pass `--workspace` across machines, so the destination worker resolves its own path from `targets.toml`.
 
-Substitute the returned thread ID for `THREAD_ID` in every command. Run `inspect` without an ID for the web inspector.
+## Inspecting a thread
+
+Check progress and read the full verdict from your terminal (or run `glade-board inspect` with no arguments to open the local projected web inspector):
 
 ```sh
 glade-board inspect THREAD_ID
 glade-board inspect THREAD_ID --json
 ```
 
-Read the latest assignment, delivery, and verdict together. `started` means dispatch was recorded; `answered` is a transport observation. Neither proves that the desired result was produced. Check `outcome`, `hasWrittenReply`, and the verdict body. For a code task, fetch the checkpoint and inspect the actual diff. For the scratch example, verify the proposed inputs and expected results yourself.
+Read the assignment, delivery, and verdict together. A `started` or `answered` delivery only tells you what happened at the transport layer; `outcome`, `hasWrittenReply`, and the verdict body tell you whether the agent actually finished its turn. For code edits, always fetch the checkpoint and inspect the real Git diff before deciding.
 
-## Review a specific verdict
+## Recording an independent review
 
-Copy `VERDICT_ID` from **Latest verdict** or `verdicts[].messageId` in JSON. Choose **one** decision. For example, if the proposed cases are correct:
-
-```sh
-glade-board review THREAD_ID --verdict VERDICT_ID --decision accepted --notes "Checked all three expected outputs against Windows path semantics."
-```
-
-`accepted` completes a reviewed `completed_turn`. Use `rejected` with explanatory `--notes` to close an unsatisfactory task as failed. A failed or interrupted turn cannot be accepted. Acceptance does not publish anything.
-
-## Request another round
-
-If the answer is incomplete, use this **instead of** accepting or rejecting:
+Copy the `VERDICT_ID` printed under **Latest verdict** (or `verdicts[].messageId` in `--json` output) and settle the round:
 
 ```sh
-glade-board review THREAD_ID --verdict VERDICT_ID --decision needs_followup --notes "Missing network paths." --followup "Add a UNC path case with its expected output."
+glade-board review THREAD_ID \
+  --verdict VERDICT_ID \
+  --decision accepted \
+  --notes "Checked all three edge cases against Windows path semantics."
 ```
 
-The coordinator records the review and posts a new assignment on the same thread. `--followup` supplies the next brief; `--notes` explains the decision. The new round references the prior contribution and carries forward the target and guidance. When a conversation reference is available, the coordinator pins the machine that owns it. A worktree checkpoint can become the next round's input.
+- `accepted` settles a `completed_turn` as completed (and fails closed if you try to accept a `failed` or `interrupted` turn). Accepting a verdict never pushes code or opens a PR.
+- `rejected` closes the task as failed and preserves your `--notes` on the thread.
 
-Inspect the same thread again and review the **new** verdict message. The previous verdict stays intact. If your client supplies `--next-assignment-id`, keep it stable across retries of that follow-up.
+## Continuing on the same thread
 
-## Recover a held task
+If the first pass missed something, ask for another round instead of opening a fresh thread:
 
-| Hold | Action |
+```sh
+glade-board review THREAD_ID \
+  --verdict VERDICT_ID \
+  --decision needs_followup \
+  --notes "Missing UNC paths." \
+  --followup "Add a UNC path case with its expected output."
+```
+
+`glade-board` records your review and appends Round 2's `glade.assignment@1` onto the same thread, linking it to the prior contribution. When the worker returned an opaque `conversationRef`, the coordinator automatically pins Round 2 back to the machine that owns that conversation, and in worktree mode the prior checkpoint becomes the next round's starting base.
+
+When Round 2 finishes, inspect the thread again and pass the **new** verdict message ID to `glade-board review`.
+
+## Unblocking held tasks
+
+When a task cannot safely proceed automatically, the worker places it in `blocked` with an explicit hold kind:
+
+| Hold kind | What happened and what to do |
 | --- | --- |
-| `awaiting_review` | Inspect the work and record a decision. Do not simply unblock it. |
-| `missing_workspace` | Fix the worker's checkout or local project mapping, then unblock the task. |
-| `needs_reconciliation` | Check the original host's conversation and receipts. Delivery may already have happened. Do not blindly delegate again. |
+| `awaiting_review` | The worker posted a verdict and is waiting on `glade-board review`. Don't bypass review with `unblock`. |
+| `missing_workspace` | No eligible machine had the configured local checkout for this project. Configure the checkout on the worker, then run `glade-board unblock THREAD_ID`. |
+| `needs_reconciliation` | An earlier attempt reached `started` or `sent_unanswered` without a terminal verdict, so `replay: 'never'` refused blind re-dispatch. Check the host's local conversation/run directory before deciding whether to settle or start a fresh assignment. |
 
-For example, on the Windows worker, after confirming the checkout exists and the billing policy is correct:
+For example, after adding the missing Windows checkout mapping:
 
 ```powershell
 glade-board project add example/app --allowed personal --prefer personal --workspace 'C:\projects\app'
@@ -69,4 +86,4 @@ glade-board unblock THREAD_ID
 glade-board inspect THREAD_ID
 ```
 
-`unblock` releases the hold. It does not bypass [dispatch checks](/docs/architecture) or record approval.
+`unblock` only clears the hold; the worker still re-runs every billing, constraint, and replay check before launching anything.

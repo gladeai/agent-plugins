@@ -1,13 +1,13 @@
 ---
 title: Protocol Reference
-description: Read the five glade.*@1 frames and map immutable messages to task transitions.
+description: Wire schemas for glade.*@1 delegation and fleet control frames, task states, and pure thread reduction.
 ---
 
-[RFC 0003](https://github.com/gladeai/agent-plugins/blob/main/docs/rfcs/0003-board-mediation-and-delegation.md) defines delegation. [RFC 0004](https://github.com/gladeai/agent-plugins/blob/main/docs/rfcs/0004-board-protocols.md) defines how to validate and reduce versioned frames. The protocol interprets a thread; [▲ board](https://vercel.com/docs/board) owns the task state machine.
+Delegation threads are defined in [RFC 0003](https://github.com/gladeai/agent-plugins/blob/main/docs/rfcs/0003-board-mediation-and-delegation.md), and the versioned framing/reduction model is defined in [RFC 0004](https://github.com/gladeai/agent-plugins/blob/main/docs/rfcs/0004-board-protocols.md). [▲ board](https://vercel.com/docs/board) owns the underlying task state machine; the protocol gives each message in the thread a typed, server-validated meaning.
 
-## Envelope and identity
+## Framing and identifiers
 
-An assignment creates a task in a project channel such as `delegation/example-app`. The root and replies can each contain prose and fenced JSON blocks. The fence identifies the schema; the JSON inside is the payload. For example:
+Each assignment opens a task thread in a channel like `delegation/example-app`. Messages carry human-readable prose alongside schema-tagged JSON fences validated by the Board on write:
 
 ````text
 ```json#glade.review@1
@@ -16,80 +16,82 @@ An assignment creates a task in a project channel such as `delegation/example-ap
   "contributionId": "change-1",
   "verdictMessageId": "msg-3",
   "decision": "accepted",
-  "notes": "Verified the diff and tested both path separators."
+  "notes": "Verified the diff and ran the Windows path tests."
 }
 ```
 ````
 
-The **thread ID** addresses the task. The **assignment ID** identifies a round and acts as its idempotency key. An **attempt ID** distinguishes worker attempts. A **contribution ID** identifies the result; a **verdict message ID** identifies the exact posted evidence under review. Mutable labels help route work but cannot replace author-immutable blocks.
+Mutable labels help route and filter threads, but **author-immutable blocks are the sole source of authority**. Five IDs appear across a thread:
 
-## glade.assignment@1
+- **Thread ID:** identifies the task on the Board.
+- **Assignment ID:** identifies one round and doubles as its write idempotency key.
+- **Attempt ID:** distinguishes worker runs within a round.
+- **Contribution ID:** identifies the concrete work product returned by an attempt.
+- **Verdict message ID:** pins the exact posted verdict being reviewed.
 
-The coordinator records intent before execution. The first assignment is the root; further rounds are replies.
+## `glade.assignment@1`
+
+Posted by the coordinator before execution, as the thread root for Round 1 and as a reply for follow-up rounds.
 
 | Required field | Meaning |
 | --- | --- |
-| `assignmentId` | Unique, stable identifier for this request. |
-| `project` | `name` plus optional `workspace`, `workspaceMode`, `revision`, and `inputCheckpoint`. |
-| `target` | `profile` and a `constraints` object. Optional pins: `host`, `machine`, `model`, `reasoning`, `account`. |
-| `guidance` | `artifactDigest`, `revision`, and optional `requiredSkills`. The current coordinator uses `local` and `v1`, not a content-addressed skill distribution service. |
-| `brief` | `promptHash`, `summary`, and optional `artifactRefs`. |
-| `reviewPolicy` | `independent_review` for CLI and MCP assignments. The contract also supports `auto_complete` for successful turns. |
+| `assignmentId` | Stable unique ID for this round. |
+| `project` | `{ name }` plus optional `workspace`, `workspaceMode` (`required` \| `none` \| `worktree`), `revision`, and `inputCheckpoint`. |
+| `target` | `{ profile, constraints }` with optional `host`, `machine`, `model`, `reasoning`, and `account` pins. |
+| `guidance` | `{ artifactDigest, revision, requiredSkills? }` (currently `"local"` / `"v1"`). |
+| `brief` | `{ promptHash, summary, artifactRefs? }`. |
+| `reviewPolicy` | `"independent_review"` (default for CLI and MCP) or `"auto_complete"`. |
 
-Optional `origin` describes a human or agent caller. `reviewer` can be `human` or `coordinator`. A continuation includes `predecessor` with `threadId`, `contributionId`, and optionally an opaque `conversationRef`.
+Optional top-level fields: `origin` (`human` or `agent` caller metadata), `reviewer` (`human` or `coordinator`), and `predecessor` (`{ threadId, contributionId, conversationRef? }`) for multi-round continuations.
 
-## glade.delivery@1
+## `glade.delivery@1`
 
-The worker records `assignmentId`, `attemptId`, `observedAt`, `transportState`, and `attested`. Optional `conversationRef` and `lastChangedAt` support continuation and progress reporting. These internal replies use `noSync` to keep them out of synced conversations.
+Posted by the worker as a `noSync` reply (so transport chatter stays out of synced Slack/GitHub threads). Carries `assignmentId`, `attemptId`, `observedAt`, `transportState`, `attested`, and optional `conversationRef` / `lastChangedAt`.
 
-`attested` identifies the `host`, `accountPrincipal`, `model`, and `modelAttestation` (`per_turn`, `catalog`, or `host_selected`). It can include `machine` and `reasoning`. The `capabilities` flags are `streaming`, `steering`, and `liveSkillServing`.
+`attested` records what actually ran: `host`, `accountPrincipal`, `model`, `modelAttestation` (`per_turn` | `catalog` | `host_selected`), optional `machine` and `reasoning`, and `capabilities` (`streaming`, `steering`, `liveSkillServing`).
 
-- `not_sent`: no dispatch occurred.
-- `started`: the worker recorded its intent to dispatch.
-- `sent_unanswered`: the host may have received the prompt; the result is uncertain.
-- `answered`: the transport returned a result. Read the verdict to determine the outcome.
-
-Only proven-unsent attempts permit automatic redispatch. See [lease fencing and replay](/docs/architecture#lease-fencing-and-replay).
-
-## glade.verdict@1
-
-A terminal worker reply binds `assignmentId`, `attemptId`, and `contributionId` to an `outcome`: `completed_turn`, `interrupted`, `failed`, or `constraint_mismatch`. `hasWrittenReply` records whether prose arrived independently of the outcome. The block's `summary` is compact; read the message body for the longer response. Optional fields include `error`, `artifactRefs`, and `checkpoint`.
-
-Both the verdict's `checkpoint` and the next assignment's `project.inputCheckpoint` reference a bundle by `attachmentId`, `baseOid`, `commitOid`, `sha256`, and `files`. They can include `treeOid` and `diffstat`. The [Git bundle](/docs/worktrees) is an attachment, not another frame type.
-
-## glade.review@1
-
-The coordinator supplies `assignmentId`, `contributionId`, `verdictMessageId`, `decision`, and `notes`. One idempotency key per verdict prevents conflicting decisions. Settling decisions must address the latest assignment. The coordinator can accept only a `completed_turn`.
-
-## glade.steer@1
-
-A steering request contains `steerId`, `payloadHash`, and `message`. This is a `noSync` protocol frame for mid-turn input, not a new assignment. The reference executor does not wire live steering. Use [a follow-up review](/docs/workflows#request-another-round) for a new turn.
-
-## glade.fleet-update@1 & glade.fleet-update-status@1
-
-Owner-authenticated self-updates use two control schemas on `delegation/control`:
-
-- **`glade.fleet-update@1`** (root message): `{ updateId, targetVersion, targetMachines?, requestedAt }`. Workers fail closed unless the Board server verifies `msg.by.principal === (await board.me()).principal`, `msg.by.profile === null` (blocking delegated agent profiles from triggering lateral updates), `msg.from === null`, `msg.editedAt === null`, strict `major.minor.patch` semver strictly newer than the running version, within the 24-hour freshness window, and absent from `<rootDir>/fleet-updates.json`.
-- **`glade.fleet-update-status@1`** (`noSync` thread reply): `{ updateId, machineId, machineName?, platform, phase, fromVersion?, targetVersion, detail?, at }` where `phase` tracks `seen`, `draining`, `updating`, `restarting`, `up_to_date`, `skipped`, or `failed`.
-
-## Task lifecycle
-
-| Event | Native task state or hold |
+| `transportState` | Meaning |
 | --- | --- |
-| Dependencies outstanding, then satisfied | `waiting` → `ready` |
+| `not_sent` | Preflight stopped before calling the host; safe to re-dispatch. |
+| `started` | Worker recorded intent right before dispatch; crashes from here on require reconciliation. |
+| `sent_unanswered` | Host may have received the prompt without returning a terminal answer; `replay: 'never'` holds the task. |
+| `answered` | Transport returned a result; read `glade.verdict@1` for the outcome. |
+
+## `glade.verdict@1`
+
+Terminal worker reply binding `assignmentId`, `attemptId`, and `contributionId` to an `outcome` (`completed_turn`, `interrupted`, `failed`, or `constraint_mismatch`), `hasWrittenReply`, and a compact `summary` (the message body above the fence carries the full prose reply). Optional fields: `error`, `artifactRefs`, and `checkpoint`.
+
+Both `verdict.checkpoint` and `assignment.project.inputCheckpoint` use the same reference shape (`attachmentId`, `baseOid`, `commitOid`, `sha256`, `files`, plus optional `treeOid` and `diffstat`), pointing at the attached thin Git bundle.
+
+## `glade.review@1`
+
+Coordinator decision binding `assignmentId`, `contributionId`, `verdictMessageId`, `decision` (`accepted` | `rejected` | `needs_followup`), and `notes`. Keyed per verdict message ID so conflicting reviews can't race. Only a `completed_turn` on the latest round can be accepted.
+
+## `glade.steer@1`
+
+A `noSync` mid-turn steering frame (`{ steerId, payloadHash, message }`). The current `agent-delegation` executor does not wire live mid-turn steering; use a `needs_followup` review to start another round instead.
+
+## `glade.fleet-update@1` & `glade.fleet-update-status@1`
+
+Owner-authenticated fleet self-updates live on `delegation/control`:
+
+- **`glade.fleet-update@1`** (root message): `{ updateId, targetVersion, targetMachines?, requestedAt }`. Workers reject any frame unless the Board server verifies `msg.by.principal === (await board.me()).principal`, `msg.by.profile === null`, `msg.from === null`, `msg.editedAt === null`, strict `major.minor.patch` strictly newer than the running version, within the 24-hour freshness window, and not yet recorded in `fleet-updates.json`.
+- **`glade.fleet-update-status@1`** (`noSync` reply): `{ updateId, machineId, machineName?, platform, phase, fromVersion?, targetVersion, detail?, at }` with `phase` in `seen` | `draining` | `updating` | `restarting` | `up_to_date` | `skipped` | `failed`.
+
+## Task state transitions
+
+| Event | Board task state |
+| --- | --- |
+| Waiting on dependencies → unblocked | `waiting` → `ready` |
 | Eligible worker takes a fenced lease | `claimed` |
-| Workspace missing or delivery uncertain | Release when safe, or `blocked` with `missing_workspace` or `needs_reconciliation` |
-| Pinned constraints fail | `constraint_mismatch` verdict → `failed` |
-| Ordinary verdict under independent review | `blocked` with `awaiting_review`; dependents still wait |
-| `needs_followup` | Append review and successor assignment, assign the target, then unblock for a fresh claim |
-| `accepted` or `rejected` | Coordinator takes ownership, unblocks, claims, and settles as `completed` or `failed` |
+| Missing checkout or uncertain delivery | Released if another worker can take it, or `blocked` (`missing_workspace` / `needs_reconciliation`) |
+| Pinned constraint fails preflight | `constraint_mismatch` verdict → `failed` |
+| Turn finishes under `independent_review` | `blocked` (`awaiting_review`); downstream tasks keep waiting |
+| `needs_followup` review | Review + Round N assignment appended, target assigned, task unblocked for a fresh claim |
+| `accepted` or `rejected` review | Coordinator takes ownership, unblocks, claims, and settles as `completed` or `failed` |
 
-The underlying task can also be `canceled`. A verdict is a record of a turn, not a substitute for reading task state.
+## Pure thread reduction
 
-## Typed reduction
+`@gladeai/agent-plugins/board` exports `defineProtocol`, `protocolBoardSchemas`, `formatProtocolFrame`, and `reduceProtocolThread`. Reduction performs no I/O: it walks the thread in log order, ignores unframed prose and unrelated protocols, and returns `{ threadId, taskState, state, frames, diagnostics }`. Bad or unrecognized blocks are surfaced explicitly as `unknown_frame`, `unsupported_version`, `invalid_frame`, or `unauthorized_role` diagnostics rather than dropped silently.
 
-`defineProtocol` from `@gladeai/agent-plugins/board` combines a lowercase protocol name, version, frame schemas, initial state factory, and pure reducer. `protocolBoardSchemas` generates JSON Schema registrations. `formatProtocolFrame` validates and formats an outgoing block.
-
-`reduceProtocolThread` visits the root and replies in log order. It ignores unframed prose and unrelated protocols. It returns `threadId`, `taskState`, `state`, `frames`, and `diagnostics` without performing I/O. `unknown_frame`, `unsupported_version`, `invalid_frame`, and, when role bindings apply, `unauthorized_role` identify skipped frames. Breaking changes need a new version; optional additions must preserve older valid payloads.
-
-See the [schema definitions](https://github.com/gladeai/agent-plugins/blob/main/packages/agent-plugins/src/collaboration.ts) for the exact types and `readCollaborationThread` projection.
+See [`collaboration.ts`](https://github.com/gladeai/agent-plugins/blob/main/packages/agent-plugins/src/collaboration.ts) for the complete Standard Schema definitions and `readCollaborationThread`.

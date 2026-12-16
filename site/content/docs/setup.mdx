@@ -1,57 +1,65 @@
 ---
 title: Getting Started
-description: Connect a Mac and a Windows machine, choose a billing domain, and verify worker readiness.
+description: Install the managed CLI on macOS and Windows, configure billing policies and local checkouts, and connect a second machine.
 ---
 
-Install **Node.js 24 or later** with npm on each machine. For code tasks, install Git and check out the repository on each worker. Run setup as the user who will run the agent, in Terminal on macOS or PowerShell on Windows.
+Install **Node.js 24 or later** (with `npm`) on each machine, plus Git and a local clone of any repository you plan to delegate code tasks for. Run setup as the OS user who will actually run the agents (Terminal on macOS, PowerShell on Windows):
 
 ```sh
 npx -y @gladeai/agent-plugins-board@latest setup
 ```
 
-Setup establishes a **managed local install** (`~/.local/share/glade-board/versions/<x.y.z>/` with a `glade-board` launcher in `~/.local/bin` on macOS/Linux, or `%LOCALAPPDATA%\glade-board\bin\glade-board.cmd` added to your user `PATH` on Windows), provisions the native `agent-delegation` runner, initializes `targets.toml` if absent, registers the thread schemas, installs a login service pointed at that stable launcher (never an ephemeral `_npx` cache path), and reports target health. It uses the configured or active Vercel team, can prompt for login, and falls back to local storage if no team is selected. **Check the connection line** before assuming another machine can see your tasks.
+`setup` runs five steps:
 
-Once setup completes, `glade-board` is available directly on your `PATH` (if `~/.local/bin` is not yet on your `PATH` on POSIX, add it or open a new terminal on Windows). Check health at any time with:
+1. **Establishes a managed local install** under `~/.local/share/glade-board/versions/<x.y.z>/` (`%LOCALAPPDATA%\glade-board\versions\<x.y.z>\` on Windows) with a stable `glade-board` launcher (`~/.local/bin/glade-board` on POSIX, `%LOCALAPPDATA%\glade-board\bin\glade-board.cmd` added to your user `PATH` on Windows). Because the login service targets that launcher instead of npm's `_npx` cache, background workers do not break weeks later when npm evicts its cache.
+2. **Provisions `agent-delegation`** for your OS/arch from GitHub Releases and verifies its SHA-256 digest.
+3. **Initializes `targets.toml`** if you do not have one yet, and registers the `glade.*@1`, `glade.fleet-update@1`, and `glade.fleet-update-status@1` schemas on your Board.
+4. **Installs the login service** (`com.gladeai.glade-board` LaunchAgent on macOS, `GladeBoardSupervisor` Scheduled Task on Windows) pointed at the managed launcher.
+5. **Probes local host health** and prints which targets came online.
+
+If you are signed into the Vercel CLI, `setup` connects to your active team's [▲ board](https://vercel.com/docs/board) automatically (or prompts you to sign in). If no team is selected, it falls back to a local SQLite board. Check the connection line at the top of the output before assuming another machine can see your tasks.
+
+Once setup finishes, `glade-board` is on your `PATH` (on POSIX, make sure `~/.local/bin` is on `PATH`; on Windows, open a fresh terminal to pick up the updated user `PATH`):
 
 ```sh
 glade-board status --verbose
 ```
 
-## Pick a connection
+## Choosing hosted vs. local Board
 
-For two machines, use the same hosted [▲ board](https://vercel.com/docs/board) team. Replace `example-team` with your team slug. If needed, sign in with `npx -y vercel login` first.
+For two or more machines, connect every machine to the same hosted [▲ board](https://vercel.com/docs/board) team (run `npx -y vercel login` first if you haven't signed in on that machine):
 
 ```sh
 glade-board setup --team example-team --name Laptop
 ```
 
-Setup saves the team and friendly machine name under `[board]` in `targets.toml`. Each machine keeps its own file.
+Setup saves `team` and the friendly machine label under `[board]` in that machine's `targets.toml`.
 
-On a fresh single-machine installation, `glade-board setup --local` selects local SQLite instead. Two separate local installations do not share threads. To try local workers without installing a login service, use `glade-board setup --local --no-service` and run `glade-board up --with-workers` in a dedicated terminal.
+If you only want single-machine delegation (for example, letting one local editor talk to Claude Code or Codex on the same laptop), pass `--local` to use local SQLite instead. To try it without installing a login service, run `glade-board setup --local --no-service` and start the supervisor in a terminal with `glade-board up --with-workers`.
 
-## Configure the worker host
+## Signing into worker hosts
 
-Choose the host whose account should pay for the turn. Install its CLI and sign in under the worker account. Setup installs the runner, not the vendor tools or subscriptions.
+`setup` provisions `agent-delegation`, not your underlying model subscriptions or vendor CLIs. Install and sign into whichever backends you want this machine to serve:
 
-| Backend | What to check on the worker |
+| Backend | What the worker needs |
 | --- | --- |
-| `ahp` | Open VS Code with the intended profile. `code agent --help` must list `ps` and `endpoints`. Use the exact model ID from that provider. |
-| `claude` | Claude Code is on `PATH` and signed in to the intended first-party account. |
-| `google` | Antigravity CLI (`agy`) is available. Select a model from `agy models`. |
-| `codex` | Codex CLI is signed in and the selected model is available. See [Windows Codex](/docs/architecture#windows-codex) for executable and sandbox details. |
+| `ahp` | VS Code open with the intended profile, `code agent --help` listing `ps` and `endpoints`, and the exact model ID exposed by that provider. |
+| `claude` | Claude Code (`claude`) on `PATH` and signed into the account that should pay for turns. |
+| `google` | Antigravity CLI (`agy`) on `PATH`, using a model ID from `agy models`. |
+| `codex` | Codex CLI signed in with access to the configured model. On Windows, check [Windows Codex notes](/docs/architecture#windows-codex) for the native binary and sandbox settings. |
 
-**Mac:** setup installs a per-user launch agent. If `code` is missing, install the shell command from the VS Code Command Palette, open a new terminal, and re-run setup with the expected `PATH`.
+On **macOS**, if `code` isn't on the LaunchAgent's `PATH`, run **Shell Command: Install 'code' command in PATH** from VS Code's Command Palette, open a new terminal, and re-run `glade-board setup`. On **Windows**, run `where.exe codex` from the worker account and make sure `codex.exe` appears ahead of any `.cmd` shim.
 
-**Windows:** setup creates the `GladeBoardSupervisor` scheduled task at logon. Check `where.exe codex` from the worker account if Codex is degraded. Use the native executable rather than a command shim.
+## Configuring `targets.toml`
 
-## Edit targets.toml
+Each machine keeps its own `targets.toml`:
 
-- macOS: `~/.config/agent-delegation/targets.toml` (or under `XDG_CONFIG_HOME`).
-- Windows: `%APPDATA%\agent-delegation\targets.toml`.
+- **macOS / Linux:** `~/.config/agent-delegation/targets.toml` (respecting `XDG_CONFIG_HOME`)
+- **Windows:** `%APPDATA%\agent-delegation\targets.toml`
 
-`--config PATH` overrides `AGENT_DELEGATION_CONFIG`, which overrides the platform default. Keep this file local. Review the generated examples and edit existing tables rather than appending duplicate headers.
+You can override the path with `--config <path>` or `AGENT_DELEGATION_CONFIG`. Keep this file out of Git; it holds your machine-specific checkout paths and account choices.
 
-This example routes the `reviewer` alias to the personal Codex target for `example/app`. Substitute your repository, a supported model ID, and an absolute local checkout path.
+A minimal setup mapping a `reviewer` role alias and a personal project looks like this:
 
 ```toml
 [targets.personal-codex]
@@ -69,32 +77,32 @@ prefer_domain = "personal"
 workspace = "/projects/app"
 ```
 
-`[projects.*]` describes **who can pay** and **where to work**. Use `work`, `personal`, or both in `allowed_domains`. The preferred domain must be allowed. For a work-only repo, set both fields to work and configure `work-reviewer` with the correct host and model. Exact repo names beat patterns like `example/*`.
+Each `[projects.*]` table sets **which billing domain may pay** (`allowed_domains` and `prefer_domain`) and **where the checkout lives on this machine** (`workspace`). Exact repo names beat wildcards like `example/*`, and work-only repos should set both fields to `work` so a personal target can never run on them.
 
-You can also write a project entry from inside the checkout:
+Rather than hand-editing TOML, you can register a repo straight from its checkout directory:
 
 ```sh
 glade-board project add example/app --allowed personal --prefer personal --workspace "$PWD"
 ```
 
-`project add` replaces the entry, so recheck any custom `publish` setting afterward. It attempts to share the domain rule, not the local path. `--local-only` skips that command's sync. Setup can also seed missing shared rules. A local entry takes precedence over a shared entry for the same pattern.
+`project add` also syncs the org/project billing policy (`allowed_domains` and `prefer_domain`) onto `delegation/policies` so your other machines share the same billing rules without publishing your local `workspace` path. Pass `--local-only` to skip Board sync. If you have a custom `publish = "never"` setting on that entry, re-check it after running `project add`, since the command rewrites the table.
 
-## Connect the second machine
+## Connecting a second machine (e.g. Windows)
 
-On Windows, install the same prerequisites and CLI, then run these commands in PowerShell. Use the same logical project name and team, but the **Windows checkout path**.
+On the Windows machine, run the same setup against the same team slug, then point `example/app` at its local Windows checkout:
 
 ```powershell
-glade-board setup --team example-team --name Studio
+npx -y @gladeai/agent-plugins-board@latest setup --team example-team --name Studio
 glade-board project add example/app --allowed personal --prefer personal --workspace 'C:\projects\app'
 glade-board targets
 glade-board status --verbose
 ```
 
-For a manual TOML edit, use a literal path such as `workspace = 'C:\projects\app'`. Confirm the target name, domain, model, and account on this machine. Re-run setup after changing target definitions to refresh the service. Check status on the Mac too: look for both machines and a **ready** target. Copy the actual machine ID (for example `win:studio`), not the friendly label supplied to `--name`.
+If you edit `targets.toml` by hand on Windows, use TOML single-quoted literal strings (`'C:\projects\app'`) so backslashes do not need escaping. Check `glade-board status --verbose` back on your Mac to confirm both machines and their ready targets appear. When pinning `delegate --machine`, pass the stable machine ID (derived from OS and hostname, such as `win:WORKSTATION`) shown in verbose output rather than the display label from `--name`.
 
-## Use the CLI or MCP
+## Wiring up MCP (optional)
 
-Start with [a small delegation](/docs/workflows). For an agent host that supports stdio MCP, register `glade-board mcp` under the same user and configuration. For example, in a client that uses `mcpServers`:
+Every delegation flow works from the CLI, and you can also expose it to any stdio MCP client by registering `glade-board mcp` under the same user:
 
 ```json
 {
@@ -104,13 +112,11 @@ Start with [a small delegation](/docs/workflows). For an agent host that support
 }
 ```
 
-Use `board_list_colleagues` to check availability, `board_delegate` to start, `board_list_threads` and `board_inspect` to read, and `board_review` to settle. Fetching, publishing, and unblocking are CLI operations.
+That gives your agent `board_list_colleagues`, `board_delegate`, `board_list_threads`, `board_inspect`, and `board_review`. Checkpoint fetching (`fetch`), pushing (`publish`), and releasing holds (`unblock`) stay on the CLI so Git writes remain explicit.
 
-## Upgrade and diagnose
+## Upgrading across one or many machines
 
-### Local upgrade
-
-Run `glade-board update` on a machine to install the latest published version into its managed prefix, refresh the pinned `agent-delegation` binary to match, prune older versions (keeping 3 including the active one), and restart the login service onto the new version:
+### Updating a single machine
 
 ```sh
 glade-board update                          # latest published version
@@ -118,18 +124,20 @@ glade-board update --version 0.15.0         # pin an exact version
 glade-board update --allow-downgrade        # roll back deliberately (local only)
 ```
 
-### Fleet upgrade across machines
+`update` runs `npm install --ignore-scripts` into a sibling directory under `versions/`, verifies package metadata and non-symlink CLI entrypoints, updates `current.json` and the launcher atomically, refreshes `agent-delegation` to the new package's pin, keeps 3 versions on disk for rollback, and restarts the login service (automatically migrating legacy `npx` or direct-`cli.js` services onto the launcher).
 
-When multiple machines share a hosted [▲ board](https://vercel.com/docs/board) team, update all of them from one terminal:
+### Updating your whole fleet over `▲ board`
+
+When several machines share a hosted [▲ board](https://vercel.com/docs/board) team, roll an update out to all of them from one terminal:
 
 ```sh
 glade-board fleet update --wait                   # update all connected machines
-glade-board fleet update --machine Studio --wait  # target specific machine(s)
-glade-board fleet status THREAD_ID                # check per-machine rollout replies
+glade-board fleet update --machine Studio --wait  # target by machine ID or --name label
+glade-board fleet status THREAD_ID                # inspect per-machine rollout replies
 ```
 
-Each connected supervisor polls `delegation/control`, verifies that the directive was posted directly by its **own authenticated owner principal** (rejecting teammate principals, agent profiles acting via `board.as()`, synced external messages, edited directives, downgrades, and replayed update IDs), drains any in-flight worker turns cleanly, posts `noSync` status replies (`draining` → `updating` → `restarting`), installs with `--ignore-scripts`, and restarts onto the newly activated launcher.
+Each connected supervisor polls `delegation/control`, checks that the directive came directly from its **own authenticated Vercel user principal** (not another user, an agent profile acting via `board.as()`, an external Slack/GitHub sync, or an edited message), waits for active turns to finish, posts `noSync` status replies (`seen` or `draining` → `updating` → `restarting`), installs with `--ignore-scripts`, and exits so the OS service manager relaunches onto the new version.
 
-### Diagnostics
+### Checking logs and health
 
-Check `glade-board status --verbose` for degraded targets or `npx`-origin warnings, and `glade-board logs --lines 80` for recent supervisor output. Keep machine details and logs out of public reports.
+Run `glade-board status --verbose` to see per-machine degraded targets and offline machines (`status` also reports when invoked from `npx` instead of the managed launcher), and `glade-board logs --lines 80` for recent Board and supervisor output.
