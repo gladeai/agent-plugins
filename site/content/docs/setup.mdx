@@ -9,12 +9,11 @@ Install **Node.js 24 or later** with npm on each machine. For code tasks, instal
 npx -y @gladeai/agent-plugins-board@latest setup
 ```
 
-Setup provisions the native `agent-delegation` runner, initializes `targets.toml` if absent, registers the thread schemas, installs a login service, and reports target health. It uses the configured or active Vercel team, can prompt for login, and falls back to local storage if no team is selected. **Check the connection line** before assuming another machine can see your tasks.
+Setup establishes a **managed local install** (`~/.local/share/glade-board/versions/<x.y.z>/` with a `glade-board` launcher in `~/.local/bin` on macOS/Linux, or `%LOCALAPPDATA%\glade-board\bin\glade-board.cmd` added to your user `PATH` on Windows), provisions the native `agent-delegation` runner, initializes `targets.toml` if absent, registers the thread schemas, installs a login service pointed at that stable launcher (never an ephemeral `_npx` cache path), and reports target health. It uses the configured or active Vercel team, can prompt for login, and falls back to local storage if no team is selected. **Check the connection line** before assuming another machine can see your tasks.
 
-Throughout these guides, `glade-board` means `npx -y @gladeai/agent-plugins-board@latest`. For a shorter command on your `PATH`, install the CLI explicitly:
+Once setup completes, `glade-board` is available directly on your `PATH` (if `~/.local/bin` is not yet on your `PATH` on POSIX, add it or open a new terminal on Windows). Check health at any time with:
 
 ```sh
-npm install -g @gladeai/agent-plugins-board@latest
 glade-board status --verbose
 ```
 
@@ -109,4 +108,28 @@ Use `board_list_colleagues` to check availability, `board_delegate` to start, `b
 
 ## Upgrade and diagnose
 
-Run `glade-board update` on **each** machine. It reruns setup from the latest npm release; pass `--local` again for a local installation. If you installed the CLI globally, repeat the global npm install to update that executable too. Check `glade-board status --verbose` for degraded targets and `glade-board logs --lines 80` for recent supervisor output. Keep machine details and logs out of public reports.
+### Local upgrade
+
+Run `glade-board update` on a machine to install the latest published version into its managed prefix, refresh the pinned `agent-delegation` binary to match, prune older versions (keeping 3 including the active one), and restart the login service onto the new version:
+
+```sh
+glade-board update                          # latest published version
+glade-board update --version 0.15.0         # pin an exact version
+glade-board update --allow-downgrade        # roll back deliberately (local only)
+```
+
+### Fleet upgrade across machines
+
+When multiple machines share a hosted [▲ board](https://vercel.com/docs/board) team, update all of them from one terminal:
+
+```sh
+glade-board fleet update --wait                   # update all connected machines
+glade-board fleet update --machine Studio --wait  # target specific machine(s)
+glade-board fleet status THREAD_ID                # check per-machine rollout replies
+```
+
+Each connected supervisor polls `delegation/control`, verifies that the directive was posted directly by its **own authenticated owner principal** (rejecting teammate principals, agent profiles acting via `board.as()`, synced external messages, edited directives, downgrades, and replayed update IDs), drains any in-flight worker turns cleanly, posts `noSync` status replies (`draining` → `updating` → `restarting`), installs with `--ignore-scripts`, and restarts onto the newly activated launcher.
+
+### Diagnostics
+
+Check `glade-board status --verbose` for degraded targets or `npx`-origin warnings, and `glade-board logs --lines 80` for recent supervisor output. Keep machine details and logs out of public reports.

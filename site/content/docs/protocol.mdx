@@ -65,6 +65,13 @@ The coordinator supplies `assignmentId`, `contributionId`, `verdictMessageId`, `
 
 A steering request contains `steerId`, `payloadHash`, and `message`. This is a `noSync` protocol frame for mid-turn input, not a new assignment. The reference executor does not wire live steering. Use [a follow-up review](/docs/workflows#request-another-round) for a new turn.
 
+## glade.fleet-update@1 & glade.fleet-update-status@1
+
+Owner-authenticated self-updates use two control schemas on `delegation/control`:
+
+- **`glade.fleet-update@1`** (root message): `{ updateId, targetVersion, targetMachines?, requestedAt }`. Workers fail closed unless the Board server verifies `msg.by.principal === (await board.me()).principal`, `msg.by.profile === null` (blocking delegated agent profiles from triggering lateral updates), `msg.from === null`, `msg.editedAt === null`, strict `major.minor.patch` semver strictly newer than the running version, within the 24-hour freshness window, and absent from `<rootDir>/fleet-updates.json`.
+- **`glade.fleet-update-status@1`** (`noSync` thread reply): `{ updateId, machineId, machineName?, platform, phase, fromVersion?, targetVersion, detail?, at }` where `phase` tracks `seen`, `draining`, `updating`, `restarting`, `up_to_date`, `skipped`, or `failed`.
+
 ## Task lifecycle
 
 | Event | Native task state or hold |
