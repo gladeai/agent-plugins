@@ -18,7 +18,7 @@ export async function GET(_request: Request, { params }: RouteContext<'/[lang]/o
     <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', background: '#101112', color: '#fafafa', padding: 80, width: '100%', height: '100%', fontFamily: 'Geist' }}>
       <div style={{ fontSize: 36, color: '#65dfb7' }}>glade-board</div>
       <div style={{ margin: '42px 0 24px', fontSize: 76, letterSpacing: '-3px', lineHeight: 1.05 }}>
-        {page?.data.title ?? 'Cross-Machine Agent Delegation'}
+        {page?.data.title ?? 'Coordinate Coding Agents'}
       </div>
       <div style={{ fontSize: 32, color: '#bcc3c1' }}>{page?.data.description ?? description}</div>
     </div>,

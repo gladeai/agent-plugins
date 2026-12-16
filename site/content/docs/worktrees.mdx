@@ -29,7 +29,7 @@ If you omit `--revision`, the worker bases the checkout on **its own checkout's 
 2. **Snapshot.** On a `completed_turn`, `glade-board` stages the resulting working tree using a temporary Git index. If anything changed, it writes a synthetic commit with the base commit as its parent; if nothing changed, no bundle is uploaded.
 3. **Bundle and clean up.** The worker runs `git bundle create` for `base..snap`, computes the SHA-256 digest, attaches the bundle to the verdict alongside a file manifest and diffstat, and deletes the temporary attempt directory. The checkpoint attachment on the Board is the durable artifact; the remote worktree directory is ephemeral.
 
-Because the bundle is **thin**, it carries only the new Git objects since `base` while preserving binary files and executable modes across macOS and Windows. On multi-round follow-ups, Round 2 starts from Round 1's snapshot commit; if your local repo does not already have Round 1's commit, fetch earlier rounds in order before importing Round 2.
+Because the bundle is **thin**, it carries only the new Git objects since `base` while preserving binary files and executable modes across macOS, Linux, and Windows. On multi-round follow-ups, Round 2 starts from Round 1's snapshot commit; if your local repo does not already have Round 1's commit, fetch earlier rounds in order before importing Round 2.
 
 ## Size and secret guards
 

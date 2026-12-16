@@ -51,7 +51,7 @@ const scenarios = [
       title: 'Claim and run locally',
       detail: 'Uses local target profile and checkout',
     },
-    note: 'Everything stays on one machine backed by local SQLite. Useful for handing work to a different local agent harness (for example, from VS Code to Claude Code or Codex) while keeping the same review and worktree loop.',
+    note: 'Coordinate multiple local harnesses (for example, delegating from VS Code to Claude Code, Codex, or Antigravity) through local SQLite, with the same thread history, billing rules, and worktree diffs.',
   },
   {
     label: 'Cross-Machine',
@@ -69,7 +69,7 @@ const scenarios = [
       title: 'Run in local checkout',
       detail: 'Uses local checkout, host login, and policy checks',
     },
-    note: 'Works in either direction between macOS and Windows with no Tailscale or open ports. The coordinator names a logical project like example/app; the Windows worker looks up its own C:\\projects\\app path and uses its own signed-in host.',
+    note: 'Send work in any direction across macOS, Linux, and Windows over your Vercel team board. Name the logical project (like example/app), and the destination worker resolves its own local path and host login automatically.',
   },
   {
     label: 'Worktree Handoff',
@@ -87,7 +87,7 @@ const scenarios = [
       title: 'fetch → inspect → publish',
       detail: 'Imports into refs/glade/<thread>/r1',
     },
-    note: 'glade-board fetch verifies the SHA-256 digest and imports the bundle into a local ref without touching your current branch or working tree. Nothing reaches origin until you explicitly run glade-board publish.',
+    note: 'The worker edits an isolated checkout and attaches the diff as a verified thin Git bundle. Run glade-board fetch to inspect it in a local ref, and glade-board publish when you are ready to push a branch or open a PR.',
   },
 ]
 
@@ -220,7 +220,7 @@ const frames = [
       decision: 'accepted',
       notes: 'Verified the diff and ran the Windows path tests.',
     },
-    note: 'Accepting closes the task without pushing anything to GitHub. Choosing needs_followup instead appends Round 2 onto the same thread, pinned to the worker that already holds the conversation.',
+    note: 'Accepting settles the task so you can publish on your own schedule. Choosing needs_followup appends Round 2 onto the same thread, pinned to the worker that already holds the conversation.',
   },
 ]
 

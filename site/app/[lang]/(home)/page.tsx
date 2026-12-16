@@ -19,16 +19,17 @@ export default function Home() {
       <section className="grid items-center gap-8 py-14 lg:grid-cols-[1.2fr_0.95fr] lg:py-20">
         <div>
           <p className="font-mono text-xs tracking-wider text-gray-900 uppercase">
-            glade-board · Cross-Machine Agent Delegation
+            glade-board · Agent Delegation
           </p>
           <h1 className="mt-4 text-[clamp(2.4rem,5.5vw,4.1rem)] leading-[1.03] font-medium tracking-[-0.055em]">
-            Delegate coding work across your machines without sharing credentials or pushing branches.
+            Coordinate coding agents across harnesses and machines.
           </h1>
           <p className="mt-6 max-w-xl text-base leading-7 text-gray-900 sm:text-lg sm:leading-8">
-            <code className="font-mono text-[0.92em]">glade-board</code> connects coding agents across
-            macOS and Windows over <a href="https://vercel.com/docs/board">▲ board</a>. Each machine keeps
-            its own checkouts, host logins, and billing accounts; tasks move as typed threads, and edits come
-            back as thin Git bundles you inspect before pushing anything.
+            Send a task from your editor or terminal to Claude Code, Codex, Antigravity, or VS Code
+            on the same machine or across macOS, Linux, and Windows over{' '}
+            <a href="https://vercel.com/docs/board">▲ board</a>. Every colleague runs in its own
+            checkout under its own account, keeps multi-round reviews on one thread, and hands code
+            back as a Git diff you can inspect and publish when ready.
           </p>
           <SetupCommand />
           <div className="mt-5 flex flex-wrap items-center gap-3 text-sm font-medium">
@@ -51,32 +52,31 @@ export default function Home() {
 
       <section className="showcase" aria-labelledby="topology">
         <p className="font-mono text-[11px] tracking-wider text-gray-900 uppercase">
-          01 · Topology &amp; Boundaries
+          01 · How Machines Connect
         </p>
         <h2 id="topology" className="mt-1">
-          Shared threads in the middle, local checkouts and accounts at the edges
+          One workflow from a single laptop to a multi-OS fleet
         </h2>
         <p className="max-w-2xl">
-          Machines never open inbound ports to each other and never share API keys or local paths.
-          One <a href="https://vercel.com/docs/board">▲ board</a> mediates single-machine runs,
-          cross-machine delegation, and isolated worktree bundles while checkouts and host sign-ins
-          stay local.
+          Use local SQLite to coordinate harnesses on one machine, or a hosted{' '}
+          <a href="https://vercel.com/docs/board">▲ board</a> team to reach your macOS, Linux, and
+          Windows workstations. Every machine advertises which colleagues are ready and maps
+          projects to its own local checkouts and logins.
         </p>
         <Topology />
       </section>
 
       <section className="showcase" aria-labelledby="inspector">
         <p className="font-mono text-[11px] tracking-wider text-gray-900 uppercase">
-          02 · Typed Thread Protocol
+          02 · Reviewable Handoffs
         </p>
         <h2 id="inspector" className="mt-1">
-          Every handoff is a schema-checked frame on one thread
+          Delegate, inspect, and iterate on one thread
         </h2>
         <p className="max-w-2xl">
-          One thread records the assignment, delivery state, verdict, and review decision as
-          author-immutable JSON blocks. When a turn finishes, the worker posts a verdict and holds
-          the task in <code className="font-mono text-[0.92em]">awaiting_review</code> until you
-          inspect the diff and accept, reject, or continue it.
+          Each round records the brief, live delivery status, verdict, and review decision as typed
+          JSON blocks. Accept a verified diff, reject it, or request a follow-up round pinned to the
+          colleague that already holds the conversation.
         </p>
         <ThreadInspector />
       </section>

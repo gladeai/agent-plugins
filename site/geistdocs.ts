@@ -1,8 +1,8 @@
 import { defineConfig } from '@vercel/geistdocs/config'
 
-export const title = 'glade-board — Cross-Machine Agent Delegation'
+export const title = 'glade-board — Agent Delegation'
 export const description =
-  'Run coding agents across your machines over Vercel board without sharing filesystems or credentials, and without pushing throwaway branches.'
+  'Coordinate coding agents across Claude Code, Codex, Antigravity, and VS Code on one machine or across macOS, Linux, and Windows over Vercel board.'
 const host = process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL
 export const siteUrl = host ? new URL(host.includes('://') ? host : `https://${host}`).origin : undefined
 

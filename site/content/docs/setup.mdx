@@ -1,9 +1,9 @@
 ---
 title: Getting Started
-description: Install the managed CLI on macOS and Windows, configure billing policies and local checkouts, and connect a second machine.
+description: Install the managed CLI on macOS, Linux, or Windows, configure billing policies and local checkouts, and connect additional machines.
 ---
 
-Install **Node.js 24 or later** (with `npm`) on each machine, plus Git and a local clone of any repository you plan to delegate code tasks for. Run setup as the OS user who will actually run the agents (Terminal on macOS, PowerShell on Windows):
+Install **Node.js 24 or later** (with `npm`) on each machine, plus Git and a local clone of any repository you plan to delegate code tasks for. Run setup as the OS user who will actually run the agents (Terminal on macOS/Linux, PowerShell on Windows):
 
 ```sh
 npx -y @gladeai/agent-plugins-board@latest setup
@@ -12,9 +12,9 @@ npx -y @gladeai/agent-plugins-board@latest setup
 `setup` runs five steps:
 
 1. **Establishes a managed local install** under `~/.local/share/glade-board/versions/<x.y.z>/` (`%LOCALAPPDATA%\glade-board\versions\<x.y.z>\` on Windows) with a stable `glade-board` launcher (`~/.local/bin/glade-board` on POSIX, `%LOCALAPPDATA%\glade-board\bin\glade-board.cmd` added to your user `PATH` on Windows). Because the login service targets that launcher instead of npm's `_npx` cache, background workers do not break weeks later when npm evicts its cache.
-2. **Provisions `agent-delegation`** for your OS/arch from GitHub Releases and verifies its SHA-256 digest.
+2. **Provisions `agent-delegation`** from GitHub Releases and verifies its SHA-256 digest (prebuilt for macOS arm64/x64, Linux x64, and Windows x64/arm64; other platforms can install `agent-delegation` on `PATH` manually).
 3. **Initializes `targets.toml`** if you do not have one yet, and registers the `glade.*@1`, `glade.fleet-update@1`, and `glade.fleet-update-status@1` schemas on your Board.
-4. **Installs the login service** (`com.gladeai.glade-board` LaunchAgent on macOS, `GladeBoardSupervisor` Scheduled Task on Windows) pointed at the managed launcher.
+4. **Installs the login service** (`com.gladeai.glade-board` LaunchAgent on macOS, `GladeBoardSupervisor` Scheduled Task on Windows) pointed at the managed launcher. On Linux, `setup` runs in manual service mode and prints the `glade-board up` command to supervise with `systemd` or your preferred process manager.
 5. **Probes local host health** and prints which targets came online.
 
 If you are signed into the Vercel CLI, `setup` connects to your active team's [▲ board](https://vercel.com/docs/board) automatically (or prompts you to sign in). If no team is selected, it falls back to a local SQLite board. Check the connection line at the top of the output before assuming another machine can see your tasks.
