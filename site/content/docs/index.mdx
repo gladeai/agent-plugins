@@ -1,0 +1,30 @@
+---
+title: Overview
+description: Meet the coordinator, worker, and shared task thread behind glade-board.
+---
+
+`glade-board` lets a coding agent on one machine ask a colleague on another machine to do a specific job. The caller can move on as soon as it has a thread ID. The colleague uses its own tools, account, and checkout.
+
+For example, a Mac-based coordinator can ask a Windows worker to fix a path-handling bug. The worker edits an isolated worktree and returns a Git checkpoint. Back on the Mac, you can inspect the exact changes without switching branches or pushing to a remote.
+
+## Follow one task
+
+1. **Assign.** The coordinator resolves a target under the project's billing policy. It posts a brief to [▲ board](https://vercel.com/docs/board) and gets a thread ID.
+2. **Deliver.** A matching worker claims the task for a limited time, checks the requested account, host, and workspace constraints, then launches the agent locally.
+3. **Inspect.** The worker records a verdict. A changed worktree can also produce a downloadable checkpoint. A finished turn tells you the agent stopped, not that the fix works.
+4. **Review.** The coordinator checks the result and accepts, rejects, or requests another round. Publishing code is a separate decision.
+
+[Set up a worker](/docs/setup) or [walk through the commands](/docs/workflows).
+
+## Which piece does what?
+
+- **[▲ board](https://vercel.com/docs/board)** stores the shared log, threads, tasks, leases, and attachments. Use a hosted team for two machines or local SQLite for a single-machine setup. An in-memory backend is also available for tests.
+- **[`@gladeai/agent-plugins-board`](https://www.npmjs.com/package/@gladeai/agent-plugins-board)** supplies the `glade-board` CLI, MCP server, supervisor, and worker. It connects the shared task to a local execution environment and handles Git checkpoints.
+- **`agent-delegation`** is the native runner provisioned by setup. It talks to VS Code's Agent Host Protocol (AHP), Claude Code, Antigravity CLI, or Codex CLI. A target selects a host first and a model within that host. Two hosts offering the same model can use different accounts and tools.
+- **Skills** give an agent instructions for a workflow, such as checking a colleague's availability or reviewing a checkpoint. Make the relevant skills available in the host that needs them. Installing guidance does not grant permissions, enroll a worker, or copy skills to another machine.
+
+## For plugin authors
+
+The browser-safe [`@gladeai/agent-plugins` core](https://github.com/gladeai/agent-plugins/tree/main/packages/agent-plugins) defines the portable contracts. The `/board` entry point exposes `BoardHandle` and typed protocols; `/collaboration` defines assignment, delivery, verdict, and review semantics. A host supplies the adapter at runtime. Using the CLI does not require writing a plugin.
+
+See the [architecture](/docs/architecture) for the trust boundaries and the [protocol reference](/docs/protocol) for the wire format.

@@ -1,0 +1,62 @@
+---
+title: Isolated Worktrees & Checkpoints
+description: Move an exact Git snapshot between machines, inspect it locally, and publish only on request.
+---
+
+With `--workspace-mode worktree`, the worker edits files in a detached checkout. The runtime prepares Git before the turn and packages changes afterward. The agent does not need to push a branch, open a pull request, or write to your primary checkout.
+
+## Pin the base
+
+From a Mac checkout, choose a **committed** revision available to the Windows worker. Replace the example project, target, and machine ID. The worker needs its own configured copy of the repository.
+
+```sh
+glade-board delegate --project example/app --colleague personal-codex --machine win:studio --workspace-mode worktree --revision "$(git rev-parse HEAD)" --summary "Fix the Windows path separator bug in src/paths.ts. Edit files only. Report what you verified."
+```
+
+Use `workspaceMode: "worktree"` and `revision` for `board_delegate` over MCP. If you omit the revision, the runtime normally uses the **worker checkout's HEAD**, not the caller's. The CLI does not send your uncommitted changes. An unpublished local commit on another machine may be unreachable.
+
+## What travels in the bundle
+
+1. **Prepare.** The runtime seeds a per-project bare cache from the worker's checkout and refreshes it from the checkout and its `origin`. It resolves the requested commit and creates a fresh detached worktree. A worktree does not inherit installed dependencies, ignored files, or build caches.
+2. **Snapshot.** After a `completed_turn`, the runtime stages the resulting files with a temporary Git index. If the tree differs, it creates a synthetic commit with the base as its parent. No change means no new checkpoint.
+3. **Transfer.** The runtime creates a thin Git bundle for `base..snap`, computes its SHA-256 digest, and attaches it to the verdict on [▲ board](https://vercel.com/docs/board). The verdict includes the file manifest and diffstat. The worker cleans up the attempt directory; use the checkpoint, not a path on that machine, to recover the files.
+
+A **thin** bundle contains the new Git objects, not the entire repository. It preserves binary files and file modes across platforms. The importing clone must already have the base commit. For a follow-up, the preceding snapshot can be the new base. Fetch earlier checkpoint rounds in order if a later import is missing prerequisites.
+
+## Export guards
+
+The exporter refuses bundles over **4 MiB** and blocks obvious secret filenames, including `.env`, `.env.*`, `id_rsa`, `id_ed25519`, `id_ecdsa`, and files ending in `.pem`, `.p12`, `.pfx`, or `.key`. An export refusal produces `checkpoint_export_failed`, not a usable attachment. Reduce the scope and keep generated files out of the snapshot.
+
+The guard checks paths, not file contents. Treat the brief, reply, and bundle as visible to authorized thread readers. Confirm the project is appropriate for that audience before delegating. A worktree isolates edits; it is not a security sandbox.
+
+## Fetch without checking out
+
+Inspect the verdict first. From the receiving repository, substitute your thread ID and the reviewed round number:
+
+```sh
+glade-board inspect THREAD_ID --json
+glade-board fetch THREAD_ID --round 1 --repo .
+```
+
+The runtime downloads the attachment, checks its SHA-256, unbundles the objects, confirms the expected commit exists, and updates `refs/glade/<thread>/r1`. It prints the exact ref, commit, and base. Your current branch, files, and index stay put. Use the printed values below:
+
+```sh
+git show FETCHED_REF
+git diff BASE_OID FETCHED_REF
+```
+
+Without `--round`, `fetch` selects the latest **checkpoint-bearing** verdict, which might predate the latest reply. Rounds count verdicts starting at 1. `--ref` overrides the destination ref. Without `--repo`, the CLI prefers the configured project workspace, then the current directory.
+
+## Publish explicitly
+
+After [reviewing the result](/docs/workflows), obtain approval to publish. A review decision does not perform a push, and `publish` does not enforce that you reviewed the diff. Pin the same round you inspected.
+
+```sh
+glade-board publish THREAD_ID --round 1 --repo . --branch fix/windows-paths --pr
+```
+
+`publish` fetches and verifies the checkpoint again. It checks for an existing branch on `origin` and refuses to overwrite it. The default branch is `glade/<thread>`. With `--pr`, it then runs `gh pr create`; authenticate the GitHub CLI first. If PR creation fails after the push, the branch already exists. Open the PR from that branch rather than publishing again.
+
+To prohibit pushes through this command, set `publish = "never"` in the publishing machine's matching project table. The default is `"on-request"`.
+
+[Read RFC 0005](https://github.com/gladeai/agent-plugins/blob/main/docs/rfcs/0005-worktree-checkpoints.md) for the proposal and alternatives. In particular, its inbound `--dirty` option is not a current CLI flag.

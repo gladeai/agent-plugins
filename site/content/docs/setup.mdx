@@ -1,0 +1,112 @@
+---
+title: Getting Started
+description: Connect a Mac and a Windows machine, choose a billing domain, and verify worker readiness.
+---
+
+Install **Node.js 24 or later** with npm on each machine. For code tasks, install Git and check out the repository on each worker. Run setup as the user who will run the agent, in Terminal on macOS or PowerShell on Windows.
+
+```sh
+npx -y @gladeai/agent-plugins-board@latest setup
+```
+
+Setup provisions the native `agent-delegation` runner, initializes `targets.toml` if absent, registers the thread schemas, installs a login service, and reports target health. It uses the configured or active Vercel team, can prompt for login, and falls back to local storage if no team is selected. **Check the connection line** before assuming another machine can see your tasks.
+
+Throughout these guides, `glade-board` means `npx -y @gladeai/agent-plugins-board@latest`. For a shorter command on your `PATH`, install the CLI explicitly:
+
+```sh
+npm install -g @gladeai/agent-plugins-board@latest
+glade-board status --verbose
+```
+
+## Pick a connection
+
+For two machines, use the same hosted [▲ board](https://vercel.com/docs/board) team. Replace `example-team` with your team slug. If needed, sign in with `npx -y vercel login` first.
+
+```sh
+glade-board setup --team example-team --name Laptop
+```
+
+Setup saves the team and friendly machine name under `[board]` in `targets.toml`. Each machine keeps its own file.
+
+On a fresh single-machine installation, `glade-board setup --local` selects local SQLite instead. Two separate local installations do not share threads. To try local workers without installing a login service, use `glade-board setup --local --no-service` and run `glade-board up --with-workers` in a dedicated terminal.
+
+## Configure the worker host
+
+Choose the host whose account should pay for the turn. Install its CLI and sign in under the worker account. Setup installs the runner, not the vendor tools or subscriptions.
+
+| Backend | What to check on the worker |
+| --- | --- |
+| `ahp` | Open VS Code with the intended profile. `code agent --help` must list `ps` and `endpoints`. Use the exact model ID from that provider. |
+| `claude` | Claude Code is on `PATH` and signed in to the intended first-party account. |
+| `google` | Antigravity CLI (`agy`) is available. Select a model from `agy models`. |
+| `codex` | Codex CLI is signed in and the selected model is available. See [Windows Codex](/docs/architecture#windows-codex) for executable and sandbox details. |
+
+**Mac:** setup installs a per-user launch agent. If `code` is missing, install the shell command from the VS Code Command Palette, open a new terminal, and re-run setup with the expected `PATH`.
+
+**Windows:** setup creates the `GladeBoardSupervisor` scheduled task at logon. Check `where.exe codex` from the worker account if Codex is degraded. Use the native executable rather than a command shim.
+
+## Edit targets.toml
+
+- macOS: `~/.config/agent-delegation/targets.toml` (or under `XDG_CONFIG_HOME`).
+- Windows: `%APPDATA%\agent-delegation\targets.toml`.
+
+`--config PATH` overrides `AGENT_DELEGATION_CONFIG`, which overrides the platform default. Keep this file local. Review the generated examples and edit existing tables rather than appending duplicate headers.
+
+This example routes the `reviewer` alias to the personal Codex target for `example/app`. Substitute your repository, a supported model ID, and an absolute local checkout path.
+
+```toml
+[targets.personal-codex]
+backend = "codex"
+domain = "personal"
+model = "gpt-5.3-codex"
+
+[aliases.reviewer]
+personal = "personal-codex"
+work = "work-reviewer"
+
+[projects."example/app"]
+allowed_domains = ["personal"]
+prefer_domain = "personal"
+workspace = "/projects/app"
+```
+
+`[projects.*]` describes **who can pay** and **where to work**. Use `work`, `personal`, or both in `allowed_domains`. The preferred domain must be allowed. For a work-only repo, set both fields to work and configure `work-reviewer` with the correct host and model. Exact repo names beat patterns like `example/*`.
+
+You can also write a project entry from inside the checkout:
+
+```sh
+glade-board project add example/app --allowed personal --prefer personal --workspace "$PWD"
+```
+
+`project add` replaces the entry, so recheck any custom `publish` setting afterward. It attempts to share the domain rule, not the local path. `--local-only` skips that command's sync. Setup can also seed missing shared rules. A local entry takes precedence over a shared entry for the same pattern.
+
+## Connect the second machine
+
+On Windows, install the same prerequisites and CLI, then run these commands in PowerShell. Use the same logical project name and team, but the **Windows checkout path**.
+
+```powershell
+glade-board setup --team example-team --name Studio
+glade-board project add example/app --allowed personal --prefer personal --workspace 'C:\projects\app'
+glade-board targets
+glade-board status --verbose
+```
+
+For a manual TOML edit, use a literal path such as `workspace = 'C:\projects\app'`. Confirm the target name, domain, model, and account on this machine. Re-run setup after changing target definitions to refresh the service. Check status on the Mac too: look for both machines and a **ready** target. Copy the actual machine ID (for example `win:studio`), not the friendly label supplied to `--name`.
+
+## Use the CLI or MCP
+
+Start with [a small delegation](/docs/workflows). For an agent host that supports stdio MCP, register `glade-board mcp` under the same user and configuration. For example, in a client that uses `mcpServers`:
+
+```json
+{
+  "mcpServers": {
+    "glade-board": { "command": "glade-board", "args": ["mcp"] }
+  }
+}
+```
+
+Use `board_list_colleagues` to check availability, `board_delegate` to start, `board_list_threads` and `board_inspect` to read, and `board_review` to settle. Fetching, publishing, and unblocking are CLI operations.
+
+## Upgrade and diagnose
+
+Run `glade-board update` on **each** machine. It reruns setup from the latest npm release; pass `--local` again for a local installation. If you installed the CLI globally, repeat the global npm install to update that executable too. Check `glade-board status --verbose` for degraded targets and `glade-board logs --lines 80` for recent supervisor output. Keep machine details and logs out of public reports.

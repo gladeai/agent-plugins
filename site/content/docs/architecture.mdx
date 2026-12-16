@@ -1,0 +1,67 @@
+---
+title: Architecture & Invariants
+description: Understand billing checks, fenced claims, uncertain dispatch, and platform-specific worker behavior.
+---
+
+The coordinator decides **what** to request. The worker decides **whether and where** it can run. [▲ board](https://vercel.com/docs/board) stores the shared record and arbitrates task ownership. Neither machine needs an inbound connection to the other.
+
+## Shared versus machine-local state
+
+| Shared thread and channels | Machine-local state |
+| --- | --- |
+| Logical project name, target, brief, constraints | Vendor sign-in, available models, host profile |
+| Published domain policies and worker presence | Local overrides, checkout paths, bare Git cache |
+| Leases, deliveries, verdicts, reviews, optional bundles | Run directories, host transcripts, native conversation state |
+
+The supervisor probes target health and publishes presence on `delegation/workers`. The default heartbeat freshness window is five minutes. A sleeping worker can disappear from the ready list without losing its earlier thread history. Presence helps you choose a destination; it does not reserve the worker.
+
+## Billing fails closed
+
+A role alias such as `reviewer` needs a matching project policy. The coordinator looks for an exact project, then the longest matching wildcard prefix. It chooses an allowed mapping using `prefer_domain`. The preference cannot expand `allowed_domains`. A target's explicit `domain` takes precedence over its `work-` or `personal-` prefix.
+
+The worker checks policy again before launching. With project rules configured, an unlisted project or a disallowed billing domain stops execution. A local rule replaces a shared rule for the same pattern. Give every target a domain and configure projects explicitly; a name with no domain and no recognized prefix is not a billing classification.
+
+An explicit pin to a different machine causes the worker to release the claim. Other unmet constraints, such as a mismatched model or account, produce a `constraint_mismatch` verdict and fail the task rather than selecting a substitute. A ready host and an available model are separate requirements.
+
+## Workspace checks precede dispatch
+
+`required` uses the worker's checkout directly. `worktree` starts from that repository but gives the agent a detached working directory. `none` creates an empty per-attempt scratch directory. It removes the checkout requirement, not billing checks.
+
+For a missing checkout the worker can record `not_sent` and release the claim for another machine. If the worker is explicitly pinned, has already missed, or sees misses on multiple machines, it parks the task on `missing_workspace`. No agent has to start just to diagnose a missing directory. [Fix the mapping and unblock](/docs/workflows#recover-a-held-task).
+
+## Lease fencing and replay
+
+A lease gives one claimant authority for a bounded time. The worker rechecks ownership around the `started` write, renews during the turn using the actual granted expiry, and checks again before terminal delivery and verdict writes. Renewal failure aborts execution. An obsolete worker must not post its result as if it still owned the task.
+
+The other half of the guarantee is `replay: 'never'`. Losing a lease does not prove the model never received a prompt. Before dispatch, the worker reads the latest delivery **for each attempt of the same assignment**.
+
+| Evidence | Next step |
+| --- | --- |
+| No attempt, or only proven `not_sent` attempts | A fresh dispatch is eligible after preflight. |
+| `started`, `sent_unanswered`, or `answered` without a verdict | Hold for `needs_reconciliation`. Inspect the original conversation before deciding how to proceed. |
+| Existing verdict | Do not re-run. Recover a missing review hold if necessary. |
+
+An idempotency key deduplicates a post. It cannot undo a model turn. A new assignment for a requested follow-up is distinct from replaying an uncertain attempt.
+
+## AHP launch serialization
+
+Several targets may share a VS Code Agent Host Protocol profile. Within one supervisor process the runner queues `action launch` calls by the profile's user-data directory. This serializes launches, not entire conversations. An aborted request waiting in the queue does not launch.
+
+The runner can retry a recognized pre-prompt failure with bounded backoff when the host explicitly reports `not-dispatched`. A timeout after sending is different: an uncertain action must be observed or reconciled. Keep the owning VS Code profile available for follow-ups that reference its conversation.
+
+## Windows Codex
+
+Place the matching `codex.exe` and `codex-code-mode-host.exe` from one release of `@openai/codex-win32-x64` together on the worker's `PATH`. Check that `where.exe codex` lists the executable first. A `codex.cmd` shim can truncate or alter a multiline prompt.
+
+For a dedicated headless worker configured for unattended edits, the package documents these settings in `%USERPROFILE%\.codex\config.toml`. Keep the approval policy at the top level and the sandbox under `[windows]`.
+
+```toml
+approval_policy = "never"
+
+[windows]
+sandbox = "unelevated"
+```
+
+Worker threads can run in this sandbox, but tests that spawn nested processes, such as Chromium through Playwright, can fail with `spawn EPERM`. Schedule those checks in an appropriate separate test environment. If a plugin depends on `SessionStart`, inspect and trust its hook interactively in `/hooks` before relying on it in headless runs. Loaded skills alone do not prove that the hook ran.
+
+See the [worker package notes](https://github.com/gladeai/agent-plugins/tree/main/packages/agent-plugins-board#codex-workers-on-windows) and [protocol reference](/docs/protocol).
