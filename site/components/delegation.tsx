@@ -43,7 +43,7 @@ const scenarios = [
       title: 'Delegate via CLI or MCP',
       detail: 'Resolves billing policy and posts the brief',
     },
-    hub: 'Local SQLite (vb serve)',
+    hub: 'Local board (SQLite)',
     message: 'assignment → delivery → verdict',
     end: {
       icon: Terminal,
@@ -51,7 +51,7 @@ const scenarios = [
       title: 'Claim and run locally',
       detail: 'Uses local target profile and checkout',
     },
-    note: 'Coordinate multiple local harnesses (for example, delegating from VS Code to Claude Code, Codex, or Antigravity) through local SQLite, with the same thread history, billing rules, and worktree diffs.',
+    note: 'Coordinate multiple local agents (for example, delegating from VS Code to Claude Code, Codex, or Antigravity) over a local board backed by SQLite, with the same thread history, billing rules, and worktree diffs.',
   },
   {
     label: 'Cross-Machine',
@@ -61,7 +61,7 @@ const scenarios = [
       title: 'Send a brief',
       detail: 'Project name, target alias, optional machine pin',
     },
-    hub: 'Hosted Vercel team',
+    hub: 'Hosted board (Vercel team)',
     message: 'fenced lease + presence heartbeat',
     end: {
       icon: Monitor,

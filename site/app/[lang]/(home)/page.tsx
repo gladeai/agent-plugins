@@ -27,9 +27,9 @@ export default function Home() {
           <p className="mt-6 max-w-xl text-base leading-7 text-gray-900 sm:text-lg sm:leading-8">
             Send a task from your editor or terminal to Claude Code, Codex, Antigravity, or VS Code
             on the same machine or across macOS, Linux, and Windows over{' '}
-            <a href="https://vercel.com/docs/board">▲ board</a>. Every colleague runs in its own
-            checkout under its own account, keeps multi-round reviews on one thread, and hands code
-            back as a Git diff you can inspect and publish when ready.
+            <a href="https://vercel.com/docs/board">▲ board</a>. Every agent runs in its own
+            checkout under its own account, keeps multi-round reviews on one thread, and returns
+            work you can inspect in your own Git repo before deciding what to merge or push.
           </p>
           <SetupCommand />
           <div className="mt-5 flex flex-wrap items-center gap-3 text-sm font-medium">
@@ -58,10 +58,10 @@ export default function Home() {
           One workflow from a single laptop to a multi-OS fleet
         </h2>
         <p className="max-w-2xl">
-          Use local SQLite to coordinate harnesses on one machine, or a hosted{' '}
-          <a href="https://vercel.com/docs/board">▲ board</a> team to reach your macOS, Linux, and
-          Windows workstations. Every machine advertises which colleagues are ready and maps
-          projects to its own local checkouts and logins.
+          Everything runs through <a href="https://vercel.com/docs/board">▲ board</a>: a local
+          board on one machine, or your Vercel team&apos;s hosted board across macOS, Linux, and
+          Windows. Each machine reports which local agents are ready to take work and maps project
+          names to its own checkouts and logins.
         </p>
         <Topology />
       </section>
@@ -76,7 +76,7 @@ export default function Home() {
         <p className="max-w-2xl">
           Each round records the brief, live delivery status, verdict, and review decision as typed
           JSON blocks. Accept a verified diff, reject it, or request a follow-up round pinned to the
-          colleague that already holds the conversation.
+          worker that already holds the conversation.
         </p>
         <ThreadInspector />
       </section>
