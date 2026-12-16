@@ -108,7 +108,7 @@
   },
   "dependencies": {
     "@gladeai/agent-plugins": "workspace:*",
-    "@vercel/board": "^0.85.0",
+    "@vercel/board": "^0.86.1",
     "cliui": "^9.0.1",
     "smol-toml": "^1.9.1"
   },
