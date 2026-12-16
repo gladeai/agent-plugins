@@ -530,7 +530,8 @@ describe('upgradeManagedBoard', () => {
 
       const state = await readManagedInstallState(paths)
       assert.equal(state?.version, '1.2.3')
-      assert.ok((await readFile(paths.launcherPath, 'utf8')).includes('1.2.3'))
+      const darwinLauncher = join(paths.launcherDir, 'glade-board')
+      assert.ok((await readFile(darwinLauncher, 'utf8')).includes('1.2.3'))
     })
   })
 
@@ -617,7 +618,8 @@ describe('upgradeManagedBoard', () => {
 
       const state = await readManagedInstallState(paths)
       assert.equal(state?.version, '0.14.0')
-      const launcher = await readFile(paths.launcherPath, 'utf8')
+      const darwinLauncher = join(paths.launcherDir, 'glade-board')
+      const launcher = await readFile(darwinLauncher, 'utf8')
       assert.ok(launcher.includes(cliPathForVersion(paths, '0.14.0')))
       assert.ok(
         !launcher.includes(cliPathForVersion(paths, '0.10.0')),
