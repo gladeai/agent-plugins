@@ -7,15 +7,14 @@
 
 ## Stage 3: Available
 - [`0001-browser-safe-core`](0001-browser-safe-core.md) — Browser-safe core entrypoints (`node=[]`) for `@eve/core` parity *(Epic #1)*
-- [`0003-board-mediation-and-delegation`](0003-board-mediation-and-delegation.md) — Portable Board capability (`Provider<Need>`) and Glade cross-agent delegation protocol projected onto `@vercel/board` *(Next Epic)*
-- [`0004-board-protocols`](0004-board-protocols.md) — Typed Board protocols (`defineProtocol`): versioned Standard Schema frames, Board JSON Schema generation, and diagnostic thread reduction
 
 ## Stage 2: Accepted
 *(None yet.)*
 
 ## Stage 1: Proposal
 - [`0002-eve-host-seam`](0002-eve-host-seam.md) — Programmatic host seam with `@eve/core`, `defineHarness` v2, and `definePlatform` *(Epic #1)*
-- [`0005-worktree-checkpoints`](0005-worktree-checkpoints.md) — Runtime-managed ephemeral worktrees, thin Git bundle checkpoints over Board attachments, and explicit `fetch` / `publish` promotion
+
+*(Board delegation & worktree checkpoint RFCs 0003–0006 moved to [`gladeai/glade-board/docs/rfcs/`](https://github.com/gladeai/glade-board/tree/main/docs/rfcs).)*
 
 ## Stage 0: Ideas (`docs/rfcs/ideas/`)
 - [`declared-skills-metadata`](ideas/declared-skills-metadata.md) — Static declared skills metadata on plugin snapshots and artifacts

@@ -7,7 +7,8 @@ Write a feature plugin once and run it across hosts you control (Eve, Glade) and
 ## Packages
 
 - [`packages/agent-plugins`](packages/agent-plugins/README.md) — **`@gladeai/agent-plugins`** (MIT, public on npm). Core snapshots, plugin loading, `defineFeature`, `defineOperation`, `./work` (`WorkPlan`, `admitAction`), `./kit` (static `kitAccessOf()`, `kitAction`, `performAction`), `./board`, `./collaboration`, and `./node` / `./build` / `./rolldown` helpers.
-- [`packages/agent-plugins-board`](packages/agent-plugins-board/README.md) — **`@gladeai/agent-plugins-board`** (MIT). Projects `@gladeai/agent-plugins/board` and `@gladeai/agent-plugins/collaboration` onto `@vercel/board`.
+
+> **Note:** The local/cross-machine Board coordinator (`glade-board`), its native Rust worker engine, docs site, and Board RFCs moved to their own standalone repository: [**`gladeai/glade-board`**](https://github.com/gladeai/glade-board) (`@gladeai/glade-board`, docs at https://glade-board.vercel.app/).
 
 ## Documentation & Governance
 
