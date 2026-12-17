@@ -4,18 +4,18 @@
       "oldVersion": "0.6.0"
     },
     "@gladeai/agent-plugins-board": {
-      "impact": "minor",
-      "oldVersion": "0.14.0",
-      "newVersion": "0.15.0",
+      "impact": "patch",
+      "oldVersion": "0.15.0",
+      "newVersion": "0.15.1",
       "tagName": "latest",
       "constraints": [
         {
-          "impact": "minor",
-          "reason": "Appears in changelog section :rocket: Enhancement"
+          "impact": "patch",
+          "reason": "Appears in changelog section :bug: Bug Fix"
         }
       ],
       "pkgJSONPath": "./packages/agent-plugins-board/package.json"
     }
   },
-  "description": "## Release (2026-12-17)\n\n* @gladeai/agent-plugins-board 0.15.0 (minor)\n\n#### :rocket: Enhancement\n* `@gladeai/agent-plugins-board`\n  * [#68](https://github.com/gladeai/agent-plugins/pull/68) feat(board): managed self-update and owner-authenticated fleet update ([@wycats](https://github.com/wycats))\n\n#### :memo: Documentation\n* [#69](https://github.com/gladeai/agent-plugins/pull/69) docs(site): add standalone Geistdocs site for glade-board delegation ([@wycats](https://github.com/wycats))\n\n#### Committers: 1\n- Yehuda Katz ([@wycats](https://github.com/wycats))\n"
+  "description": "## Release (2026-12-17)\n\n* @gladeai/agent-plugins-board 0.15.1 (patch)\n\n#### :bug: Bug Fix\n* `@gladeai/agent-plugins-board`\n  * [#71](https://github.com/gladeai/agent-plugins/pull/71) fix(board): respect npm min-release-age policy across status, setup, update, and fleet ([@wycats](https://github.com/wycats))\n\n#### Committers: 1\n- Yehuda Katz ([@wycats](https://github.com/wycats))\n"
 }
