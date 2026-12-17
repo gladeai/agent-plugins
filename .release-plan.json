@@ -5,8 +5,8 @@
     },
     "@gladeai/agent-plugins-board": {
       "impact": "minor",
-      "oldVersion": "0.13.0",
-      "newVersion": "0.14.0",
+      "oldVersion": "0.14.0",
+      "newVersion": "0.15.0",
       "tagName": "latest",
       "constraints": [
         {
@@ -17,5 +17,5 @@
       "pkgJSONPath": "./packages/agent-plugins-board/package.json"
     }
   },
-  "description": "## Release (2026-12-16)\n\n* @gladeai/agent-plugins-board 0.14.0 (minor)\n\n#### :rocket: Enhancement\n* `@gladeai/agent-plugins-board`\n  * [#32](https://github.com/gladeai/agent-plugins/pull/32) feat(board): add glade-board inspect with delegation thread projector ([@wycats](https://github.com/wycats))\n\n#### Committers: 1\n- Yehuda Katz ([@wycats](https://github.com/wycats))\n"
+  "description": "## Release (2026-12-17)\n\n* @gladeai/agent-plugins-board 0.15.0 (minor)\n\n#### :rocket: Enhancement\n* `@gladeai/agent-plugins-board`\n  * [#68](https://github.com/gladeai/agent-plugins/pull/68) feat(board): managed self-update and owner-authenticated fleet update ([@wycats](https://github.com/wycats))\n\n#### :memo: Documentation\n* [#69](https://github.com/gladeai/agent-plugins/pull/69) docs(site): add standalone Geistdocs site for glade-board delegation ([@wycats](https://github.com/wycats))\n\n#### Committers: 1\n- Yehuda Katz ([@wycats](https://github.com/wycats))\n"
 }
