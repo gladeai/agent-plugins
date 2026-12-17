@@ -1,5 +1,19 @@
 # Changelog
 
+## Release (2026-12-17)
+
+* @gladeai/agent-plugins-board 0.15.0 (minor)
+
+#### :rocket: Enhancement
+* `@gladeai/agent-plugins-board`
+  * [#68](https://github.com/gladeai/agent-plugins/pull/68) feat(board): managed self-update and owner-authenticated fleet update ([@wycats](https://github.com/wycats))
+
+#### :memo: Documentation
+* [#69](https://github.com/gladeai/agent-plugins/pull/69) docs(site): add standalone Geistdocs site for glade-board delegation ([@wycats](https://github.com/wycats))
+
+#### Committers: 1
+- Yehuda Katz ([@wycats](https://github.com/wycats))
+
 ## Release (2026-12-16)
 
 * @gladeai/agent-plugins-board 0.14.0 (minor)
