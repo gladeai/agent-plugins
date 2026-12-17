@@ -62,7 +62,7 @@ const scenarios: Scenario[] = [
       icon: Terminal,
       location: 'Same Mac · worker',
       title: 'Claim and run locally',
-      detail: 'Uses local target profile and checkout',
+      detail: 'Uses local colleague profile and checkout',
     },
     note: (
       <>
@@ -78,7 +78,7 @@ const scenarios: Scenario[] = [
       icon: Laptop,
       location: 'Mac · coordinator',
       title: 'Send a brief',
-      detail: 'Project name, target alias, optional machine pin',
+      detail: 'Project name, colleague alias, optional machine pin',
     },
     hub: 'Hosted board (Vercel)',
     message: 'fenced lease + presence heartbeat',
@@ -108,7 +108,7 @@ const scenarios: Scenario[] = [
     message: 'base..snap thin Git bundle + SHA-256',
     end: {
       icon: Files,
-      location: 'Mac · reviewer',
+      location: 'Mac · coordinator',
       title: 'fetch → inspect → publish',
       detail: 'Imports into refs/glade/<thread>/r1',
     },
@@ -206,14 +206,14 @@ const frames: Frame[] = [
     data: {
       assignmentId: 'assign-42',
       project: { name: 'example/app', workspaceMode: 'worktree' },
-      target: { profile: 'personal-codex', constraints: { machine: 'win:WORKSTATION' } },
+      target: { profile: 'personal-codex', constraints: { machine: 'win:STUDIO' } },
       brief: { summary: 'Fix path separator handling in src/paths.ts on Windows.' },
       reviewPolicy: 'independent_review',
     },
     note: (
       <>
-        The coordinator pins <Code>win:WORKSTATION</Code> and asks for an isolated worktree. It
-        sends only the logical project name. The Windows worker resolves its own checkout path from{' '}
+        The coordinator pins <Code>win:STUDIO</Code> and asks for an isolated worktree. It sends
+        only the logical project name. The Windows worker resolves its own checkout path from{' '}
         <Code>targets.toml</Code>.
       </>
     ),
@@ -226,7 +226,7 @@ const frames: Frame[] = [
       assignmentId: 'assign-42',
       attemptId: 'attempt-1',
       transportState: 'started',
-      attested: { machine: 'win:WORKSTATION', host: 'codex', capabilities: { steering: false } },
+      attested: { machine: 'win:STUDIO', host: 'codex', capabilities: { steering: false } },
     },
     note: (
       <>

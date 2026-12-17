@@ -1,13 +1,13 @@
 ---
 title: Protocol Reference
-description: Wire schemas for glade.*@1 delegation and fleet control frames, task states, and pure thread reduction.
+description: Wire schemas for glade.*@1 delegation and fleet frames, task states, and pure thread reduction.
 ---
 
-Delegation threads are defined in [RFC 0003](https://github.com/gladeai/agent-plugins/blob/main/docs/rfcs/0003-board-mediation-and-delegation.md), and the versioned framing/reduction model is defined in [RFC 0004](https://github.com/gladeai/agent-plugins/blob/main/docs/rfcs/0004-board-protocols.md). [▲ board](https://vercel.com/docs/board) owns the underlying task state machine; the protocol gives each message in the thread a typed, server-validated meaning.
+Delegation threads are defined in [RFC 0003](https://github.com/gladeai/agent-plugins/blob/main/docs/rfcs/0003-board-mediation-and-delegation.md), and the versioned framing and reduction model is defined in [RFC 0004](https://github.com/gladeai/agent-plugins/blob/main/docs/rfcs/0004-board-protocols.md). [▲ board](https://vercel.com/docs/board) owns the underlying task state machine; the protocol gives each message in the thread a typed, server-validated meaning.
 
 ## Framing and identifiers
 
-Each assignment opens a task thread in a channel like `delegation/example-app`. Messages carry human-readable prose alongside schema-tagged JSON fences validated by the Board on write:
+Each assignment opens a task thread in a channel like `delegation/example-app`. Messages carry human-readable prose alongside schema-tagged JSON fences validated by the board on write:
 
 ````text
 ```json#glade.review@1
@@ -23,7 +23,7 @@ Each assignment opens a task thread in a channel like `delegation/example-app`. 
 
 Mutable labels help route and filter threads, but **author-immutable blocks are the sole source of authority**. Five IDs appear across a thread:
 
-- **Thread ID:** identifies the task on the Board.
+- **Thread ID:** identifies the task on the board.
 - **Assignment ID:** identifies one round and doubles as its write idempotency key.
 - **Attempt ID:** distinguishes worker runs within a round.
 - **Contribution ID:** identifies the concrete work product returned by an attempt.
@@ -46,7 +46,7 @@ Optional top-level fields: `origin` (`human` or `agent` caller metadata), `revie
 
 ## `glade.delivery@1`
 
-Posted by the worker as a `noSync` reply (so transport chatter stays out of synced Slack/GitHub threads). Carries `assignmentId`, `attemptId`, `observedAt`, `transportState`, `attested`, and optional `conversationRef` / `lastChangedAt`.
+Posted by the worker as a `noSync` reply (keeping transport chatter out of synced Slack/GitHub threads). Carries `assignmentId`, `attemptId`, `observedAt`, `transportState`, `attested`, and optional `conversationRef` / `lastChangedAt`.
 
 `attested` records what actually ran: `host`, `accountPrincipal`, `model`, `modelAttestation` (`per_turn` | `catalog` | `host_selected`), optional `machine` and `reasoning`, and `capabilities` (`streaming`, `steering`, `liveSkillServing`).
 
@@ -65,7 +65,7 @@ Both `verdict.checkpoint` and `assignment.project.inputCheckpoint` use the same 
 
 ## `glade.review@1`
 
-Coordinator decision binding `assignmentId`, `contributionId`, `verdictMessageId`, `decision` (`accepted` | `rejected` | `needs_followup`), and `notes`. Keyed per verdict message ID so conflicting reviews can't race. Only a `completed_turn` on the latest round can be accepted.
+Coordinator decision binding `assignmentId`, `contributionId`, `verdictMessageId`, `decision` (`accepted` | `rejected` | `needs_followup`), and `notes`. Keyed per verdict message ID so conflicting reviews cannot race. Only a `completed_turn` on the latest round can be accepted.
 
 ## `glade.steer@1`
 
@@ -73,9 +73,9 @@ A `noSync` mid-turn steering frame (`{ steerId, payloadHash, message }`). The cu
 
 ## `glade.fleet-update@1` & `glade.fleet-update-status@1`
 
-Owner-authenticated fleet self-updates live on `delegation/control`:
+Fleet self-update frames live on `delegation/control` (see [Architecture & Invariants](/docs/architecture#managed-self-update--fleet-trust-boundaries) for the owner-only authorization and replay rules):
 
-- **`glade.fleet-update@1`** (root message): `{ updateId, targetVersion, targetMachines?, requestedAt }`. Workers reject any frame unless the Board server verifies `msg.by.principal === (await board.me()).principal`, `msg.by.profile === null`, `msg.from === null`, `msg.editedAt === null`, strict `major.minor.patch` strictly newer than the running version, within the 24-hour freshness window, and not yet recorded in `fleet-updates.json`.
+- **`glade.fleet-update@1`** (root message): `{ updateId, targetVersion, targetMachines?, requestedAt }`.
 - **`glade.fleet-update-status@1`** (`noSync` reply): `{ updateId, machineId, machineName?, platform, phase, fromVersion?, targetVersion, detail?, at }` with `phase` in `seen` | `draining` | `updating` | `restarting` | `up_to_date` | `skipped` | `failed`.
 
 ## Task state transitions

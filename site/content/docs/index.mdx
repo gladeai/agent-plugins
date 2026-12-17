@@ -1,32 +1,34 @@
 ---
 title: Overview
-description: How glade-board coordinates agents across harnesses and machines over Vercel board.
+description: Mental model, roles, and how the open-source pieces fit together.
 ---
 
-`glade-board` lets you (or your primary coding agent) delegate bounded tasks to another agent as naturally as opening a thread: ask Claude Code, Codex, Antigravity, or another VS Code profile on the same machine for a second-model review, or hand a platform-specific bug to a Windows or Linux workstation where the target toolchain already lives.
+`glade-board` lets you—or your primary coding agent—delegate bounded tasks to other coding agents over [▲ board](https://vercel.com/docs/board). Ask Claude Code, Codex, Antigravity, or another VS Code profile on the same machine for a second-model review, or send a platform-specific bug to a Windows or Linux workstation where the target toolchain already lives.
 
-Everything moves through [▲ board](https://vercel.com/docs/board). You name a project and colleague (or a role alias like `reviewer`), keep working while the right machine claims the task under its own local checkout, host login, and billing policy, and get back a structured verdict plus a Git checkpoint you can fetch, diff, iterate on, and publish when ready.
+## Three concepts
 
-## How one task moves
+- **Coordinator:** the agent (through MCP) or person (at the CLI) posting a task and reviewing the result.
+- **Worker:** the local task loop inside each machine's `glade-board` supervisor login service, advertising which local colleagues are healthy and claiming matching tasks.
+- **Colleague (target):** a configured local agent profile on a machine (such as `personal-codex`, `personal-claude`, or a role alias like `reviewer`), pairing a coding host, a model, and a billing domain (`work` or `personal`).
 
-1. **Assign.** Your coordinator (CLI or MCP) checks the project's billing policy, resolves a target or role alias like `reviewer`, and posts a `glade.assignment@1` brief to [▲ board](https://vercel.com/docs/board). You get a thread ID immediately and can keep working.
-2. **Claim and run.** A connected worker takes a time-bounded lease, verifies its own copy of the project policy, model/account constraints, and local checkout, records `started`, and launches the configured agent harness (`ahp`, `claude`, `google`, or `codex`).
-3. **Checkpoint and hold.** When the turn finishes, the worker posts a `glade.verdict@1` reply (attaching a SHA-256 verified thin Git bundle in worktree mode) and places an `awaiting_review` hold on the task. A completed turn establishes that the agent stopped, not that the change is right.
-4. **Review and optionally publish.** Back on your machine, you inspect the verdict and fetch the bundle into a local Git ref (`refs/glade/<thread>/r1`) without switching branches. From there you accept, reject, or request a follow-up round on the same thread; pushing a branch or opening a PR is always a separate, explicit `glade-board publish` step.
+## How a task moves
 
-See [Getting Started](/docs/setup) to set up your machines, or [Delegating & Reviewing](/docs/workflows) for the CLI commands.
+1. **Assign.** The coordinator checks the project's billing rule, resolves a colleague or alias, and posts a brief to [▲ board](https://vercel.com/docs/board). It gets a thread ID immediately and can keep working.
+2. **Claim and run.** A connected worker takes a time-bounded lease, re-checks billing policy, model/account constraints, and its local checkout, then runs the target coding host (VS Code, Claude Code, Antigravity, or Codex).
+3. **Verdict and hold.** When the turn finishes, the worker posts a structured verdict and holds the task in `awaiting_review`. In worktree mode, any file edits come back attached as a thin Git bundle you can inspect in your own repo.
+4. **Review and publish.** Back on your machine, you inspect the verdict and diff, then accept, reject, or ask for another round on the same thread. Pushing a branch or opening a PR is always an explicit step.
 
-## How the OSS pieces fit together
+## How the pieces fit together
 
-Delegation separates responsibilities across four components:
+Delegation is split across four open-source components:
 
-- **[▲ board](https://vercel.com/docs/board)** holds the shared log, task state machine, fenced leases, and binary attachments. Use a local board (`vb serve`) to coordinate agents on one machine, or a hosted board through your Vercel account (nothing to deploy) to connect machines across macOS, Linux, and Windows.
-- **[`@gladeai/agent-plugins-board`](https://www.npmjs.com/package/@gladeai/agent-plugins-board)** is the `glade-board` CLI, stdio MCP server, background login supervisor, worker loop, and Git worktree checkpoint packer.
-- **[`agent-delegation`](https://github.com/wycats/agent-delegation)** is the native Rust runner that `glade-board setup` downloads and SHA-256 verifies for your OS/arch. It owns the host-specific mechanics for VS Code, Claude Code, Antigravity, and Codex. Because each target binds a host and a model together, two targets offering the same model can still use different accounts and tool environments.
-- **Skills** teach your coding agent when and how to delegate, inspect, and review. Keep them in whichever host acts as coordinator; installing a skill never grants billing access, enrolls a machine, or copies anything across machines.
+- **[▲ board](https://vercel.com/docs/board)** holds the shared thread log, task leases, and binary attachments. Use a local board (`vb serve`) on one machine, or a hosted board through your Vercel account to connect machines across macOS, Linux, and Windows.
+- **[`@gladeai/agent-plugins-board`](https://www.npmjs.com/package/@gladeai/agent-plugins-board)** provides the `glade-board` CLI, stdio MCP server, background login supervisor, worker loop, and Git worktree checkpoint packer.
+- **[`agent-delegation`](https://github.com/wycats/agent-delegation)** is the native Rust runner that `glade-board setup` installs and SHA-256 verifies. It handles host-specific execution for VS Code, Claude Code, Antigravity, and Codex, keeping each target's host, model, and account bound together.
+- **Skills** teach a coordinator agent when and how to delegate, inspect, and review. Keep them in whichever host coordinates work; installing a skill never grants billing access or enrolls a machine.
 
 ## Relationship to `@gladeai/agent-plugins`
 
-The browser-safe [`@gladeai/agent-plugins`](https://github.com/gladeai/agent-plugins/tree/main/packages/agent-plugins) core defines the portable contracts underneath all of this: `/board` defines `BoardHandle` and typed protocol reduction, and `/collaboration` defines the `glade.*@1` schemas and fail-closed guards. `@gladeai/agent-plugins-board` projects those contracts onto `@vercel/board` and runs the local supervisor. You do not need to write a plugin to use `glade-board`.
+The browser-safe [`@gladeai/agent-plugins`](https://github.com/gladeai/agent-plugins/tree/main/packages/agent-plugins) core defines the portable contracts underneath: `/board` defines `BoardHandle` and typed protocol reduction, and `/collaboration` defines the `glade.*@1` schemas and fail-closed guards. `@gladeai/agent-plugins-board` projects those contracts onto `@vercel/board` and runs the local daemon. You do not need to write a plugin to use `glade-board`.
 
-See [Architecture & Invariants](/docs/architecture) for the trust and billing boundaries, or [Protocol Reference](/docs/protocol) for the exact wire frames.
+Next: [Getting Started](/docs/setup) to install and connect your first machine.

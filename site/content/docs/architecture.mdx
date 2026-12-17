@@ -1,6 +1,6 @@
 ---
 title: Architecture & Invariants
-description: Trust boundaries, fail-closed billing, lease fencing, replay protection, and Windows worker behavior.
+description: Trust boundaries, fail-closed billing, lease fencing, replay protection, self-update security, and Windows Codex notes.
 ---
 
 `glade-board` splits responsibility across three roles: the **coordinator** decides what to ask for, [▲ board](https://vercel.com/docs/board) holds the shared record and arbitrates task leases, and the **worker** decides whether and where it is allowed to run. Machines never accept inbound connections from each other.
@@ -9,17 +9,17 @@ description: Trust boundaries, fail-closed billing, lease fencing, replay protec
 
 | Shared on ▲ board | Machine-local only |
 | --- | --- |
-| Logical project name, target/alias, brief, and constraints | Vendor CLI sign-ins, API keys, and host profiles |
+| Logical project name, colleague/alias, brief, and constraints | Vendor CLI sign-ins, API keys, and host profiles |
 | Org/project billing rules (`delegation/policies`) and worker presence (`delegation/workers`) | Local policy overrides, checkout paths, and bare Git caches |
 | Task leases, deliveries, verdicts, reviews, and checkpoint bundles | Attempt directories, host transcripts, and native conversation state |
 
-Each supervisor re-probes `agent-delegation doctor` periodically and refreshes its heartbeat on `delegation/workers` (5-minute default TTL). If a laptop sleeps, it ages out of the ready list without losing any thread history. Presence helps you pick a live destination; leases enforce who actually owns a task.
+Each supervisor periodically re-probes `agent-delegation doctor` and refreshes its heartbeat on `delegation/workers` (5-minute default TTL). If a laptop sleeps, it ages out of the ready list without losing any thread history. Presence helps you pick a live destination; leases enforce who actually owns a task.
 
 ## Fail-closed billing and constraints
 
 A role alias like `reviewer` only resolves when the project matches a `[projects.*]` rule (exact repo name first, then longest wildcard prefix). `prefer_domain` picks between allowed domains and can never widen `allowed_domains`. An explicit `domain = "work" | "personal"` on a target always overrides a `work-` or `personal-` name prefix.
 
-The worker re-checks policy before launching any harness. If the repo has no matching `[projects.*]` rule (unless allowed by a target-level `projects` list) or the target's billing domain is not in `allowed_domains`, the worker posts a `constraint_mismatch` verdict without launching the harness. Local entries in `targets.toml` take precedence over synced Board policies for the same pattern.
+The worker re-checks policy before launching any host. If the repo has no matching `[projects.*]` rule (unless allowed by a target-level `projects` list) or the target's billing domain is not in `allowed_domains`, the worker posts a `constraint_mismatch` verdict without launching the host. Local entries in `targets.toml` take precedence over synced board policies for the same pattern.
 
 If a task is pinned to a different `machine`, the worker releases the claim so the intended host can take it. Any other unmet constraint (wrong model, wrong account, wrong host) posts a `constraint_mismatch` verdict rather than quietly substituting a different model or account.
 
@@ -43,25 +43,15 @@ Because losing a lease after dispatch does not prove the model never received th
 | `started`, `sent_unanswered`, or `answered` with no verdict | Refuse blind replay and hold the task in `needs_reconciliation`. |
 | Existing `glade.verdict@1` | Do not re-run; restore `awaiting_review` hold if missing. |
 
-Idempotency keys prevent duplicate Board posts, but they cannot undo a model turn. Uncertain dispatches wait for a human or coordinator to check the original host before starting a new assignment.
+Idempotency keys prevent duplicate board posts, but they cannot undo a model turn. Uncertain dispatches wait for a human or coordinator to check the original host before starting a new assignment.
 
-## AHP launch serialization
+## Host runtime constraints
 
-Multiple targets on one machine often share a single VS Code Agent Host Protocol profile. Inside the supervisor, `action launch` calls are serialized per profile `user-data-dir` (only the launch handshake is queued; concurrent conversations still run in parallel). Pre-prompt transient errors that explicitly prove `not-dispatched` retry with bounded backoff; once a prompt may have been sent, the worker stops retrying and reconciles instead.
+### VS Code (AHP) launch serialization
 
-## Managed self-update & fleet trust boundaries
+Multiple targets on one machine often share a single VS Code Agent Host Protocol (`ahp`) profile. Inside the supervisor, `action launch` calls are serialized per profile `user-data-dir` (only the launch handshake is queued; concurrent conversations still run in parallel). Pre-prompt transient errors that explicitly prove `not-dispatched` retry with bounded backoff; once a prompt may have been sent, the worker stops retrying and reconciles instead.
 
-`glade-board setup` creates a versioned managed install under `~/.local/share/glade-board/` (`%LOCALAPPDATA%\glade-board\` on Windows), records the active version in `current.json`, and writes a stable launcher shim (`~/.local/bin/glade-board` on POSIX, `%LOCALAPPDATA%\glade-board\bin\glade-board.cmd` added to your user `PATH` on Windows). Both macOS LaunchAgents (`com.gladeai.glade-board`) and Windows Scheduled Tasks (`GladeBoardSupervisor`) target that launcher rather than npm's `_npx` cache, so background workers survive cache eviction and Windows never hits `EBUSY` renaming an active directory.
-
-Local `glade-board update` runs `npm install --ignore-scripts` into a staged sibling directory, verifies package metadata and non-symlink CLI entrypoints, flips `current.json` and the launcher atomically, refreshes `agent-delegation` to the new package's pin, keeps 3 versions on disk for rollback, and restarts (or migrates) the login service.
-
-Workers validate remote `glade.fleet-update@1` directives on `delegation/control` before running `npm`:
-
-- **Owner principal only:** The worker checks server-verified `msg.by.principal === (await board.me()).principal` and requires an authenticated `person` principal.
-- **No agent-profile lateral movement:** Control frames posted through `board.as(<profile>)` (`msg.by.profile !== null`), synced from external platforms (`msg.from !== null`), or edited after posting (`msg.editedAt !== null`) are rejected. A prompt-injected worker running under your Vercel login cannot push updates to your other machines.
-- **Strict npm & filesystem bounds:** Only strict `major.minor.patch` versions of `@gladeai/agent-plugins-board` are accepted, installed from `$HOME` with `--ignore-scripts` and `npm_config_ignore_scripts=true`, verified for package name, version, and non-symlink CLI entrypoints before promotion, never downgraded remotely, and gated by a 24-hour server-timestamp window plus a persisted `fleet-updates.json` replay ledger.
-
-## Windows Codex
+### Windows Codex
 
 Put the matching `codex.exe` and `codex-code-mode-host.exe` from the same release of `@openai/codex-win32-x64` together in a directory on the worker's `PATH`, ahead of any npm or mise shims. Run `where.exe codex` to confirm `codex.exe` comes first: a `codex.cmd` shim routes prompts through `cmd.exe`, which can mangle or truncate multiline arguments to `codex exec`.
 
@@ -74,8 +64,21 @@ approval_policy = "never"
 sandbox = "unelevated"
 ```
 
-Worker threads (including Vitest's thread pool) run inside the unelevated sandbox, but tests that spawn nested child processes (such as Playwright launching Chromium or `node --test` spawning test files) hit `spawn EPERM`. Run those checks outside the Codex sandbox or on macOS.
+Worker threads (including Vitest's thread pool) run inside the unelevated sandbox, but tests that spawn nested child processes (such as Playwright launching Chromium or `node --test` spawning test files) hit `spawn EPERM`. Run those checks outside the Codex sandbox or on macOS/Linux.
 
 If a worker uses a plugin with `SessionStart` hooks, grant hook trust once interactively from the worker account (`codex -C <repo>`, open `/hooks`, and trust the hook, or use **Settings → Hooks** in Codex Desktop). Until trusted, headless runs load the plugin's skills while silently skipping its hook, and neither `codex plugin list` nor `codex doctor` reports the gap.
 
-See [Protocol Reference](/docs/protocol) for the exact schemas and state transitions.
+## Managed self-update & fleet trust boundaries
+
+`glade-board setup` creates a versioned managed install under `~/.local/share/glade-board/` (`%LOCALAPPDATA%\glade-board\` on Windows), records the active version in `current.json`, and writes a stable launcher shim (`~/.local/bin/glade-board` on POSIX, `%LOCALAPPDATA%\glade-board\bin\glade-board.cmd` added to your user `PATH` on Windows). Both macOS LaunchAgents (`com.gladeai.glade-board`) and Windows Scheduled Tasks (`GladeBoardSupervisor`) target that launcher rather than npm's `_npx` cache, so background workers survive cache eviction and Windows never hits `EBUSY` renaming an active directory.
+
+Local `glade-board update` runs `npm install --ignore-scripts` into a staged sibling directory from `$HOME` (with `npm_config_ignore_scripts=true`), verifies package name, version, and non-symlink CLI entrypoints before promotion, flips `current.json` and the launcher atomically, refreshes `agent-delegation` to the new package's pin, keeps 3 versions on disk for rollback, and restarts (or migrates) the login service.
+
+Remote `glade-board fleet update` directives (`glade.fleet-update@1` on `delegation/control`) reuse that same local installer and add four fail-closed checks before touching `npm`:
+
+- **Owner principal only:** Verifies server-attested `msg.by.principal === (await board.me()).principal` and requires an authenticated `person` principal.
+- **No agent-profile lateral movement:** Rejects control frames posted through `board.as(<profile>)` (`msg.by.profile !== null`), synced from external platforms (`msg.from !== null`), or edited after posting (`msg.editedAt !== null`), so a prompt-injected worker running under your Vercel login cannot push updates to your other machines.
+- **Strict upgrades only:** Accepts only strict `major.minor.patch` versions of `@gladeai/agent-plugins-board` strictly newer than the running version (fleet updates never downgrade).
+- **Freshness & replay ledger:** Ignores directives older than 24 hours (by server `createdAt`) or already recorded in `fleet-updates.json`.
+
+Next: [Protocol Reference](/docs/protocol) for the exact schemas and state transitions.

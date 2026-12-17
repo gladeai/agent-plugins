@@ -29,9 +29,11 @@ export const config = defineConfig({
       'Inspect the verdict and fetched diff before settling a task; push or open a PR only when explicitly asked.',
     ],
     links: [
+      { label: 'Overview', href: '/docs' },
       { label: 'Getting started', href: '/docs/setup' },
       { label: 'Delegating & reviewing', href: '/docs/workflows' },
       { label: 'Worktrees & checkpoints', href: '/docs/worktrees' },
+      { label: 'Architecture & invariants', href: '/docs/architecture' },
       { label: 'Protocol reference', href: '/docs/protocol' },
     ],
   },
