@@ -1,0 +1,6 @@
+# Unlabeled Changes
+
+* [#76](https://github.com/gladeai/agent-plugins/pull/76) Remove glade-board coordinator, site, and Board RFCs extracted to gladeai/glade-board ([@wycats](https://github.com/wycats))
+
+
+*Cannot plan release until the above changes are labeled*.
