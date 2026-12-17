@@ -2,6 +2,17 @@
 
 ## Release (2026-12-17)
 
+* @gladeai/agent-plugins-board 0.15.1 (patch)
+
+#### :bug: Bug Fix
+* `@gladeai/agent-plugins-board`
+  * [#71](https://github.com/gladeai/agent-plugins/pull/71) fix(board): respect npm min-release-age policy across status, setup, update, and fleet ([@wycats](https://github.com/wycats))
+
+#### Committers: 1
+- Yehuda Katz ([@wycats](https://github.com/wycats))
+
+## Release (2026-12-17)
+
 * @gladeai/agent-plugins-board 0.15.0 (minor)
 
 #### :rocket: Enhancement
