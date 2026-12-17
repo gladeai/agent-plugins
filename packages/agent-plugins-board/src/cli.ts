@@ -44,7 +44,10 @@ import {
   stopLocalBoard,
 } from './local.ts'
 import { runBoardMcpServer } from './mcp.ts'
-import { publishBoardProjectPolicy } from './policies.ts'
+import {
+  publishBoardProjectPolicy,
+  readBoardProjectPolicies,
+} from './policies.ts'
 import {
   defaultMachineId,
   publishWorkerPresence,
@@ -57,7 +60,10 @@ import { installBoardService, restartBoardService } from './service.ts'
 import {
   addProjectPolicy,
   alignTargetsToml,
+  detectGitProject,
   initTargetsToml,
+  parseDelegateCliArgs,
+  resolveProjectAddArgs,
   seedBoardProjectPolicies,
   setBoardConnection,
 } from './setup.ts'
@@ -160,11 +166,7 @@ async function discoverActiveVercelTeam(): Promise<string | null> {
   }
   return null
 }
-import {
-  loadTargetsConfig,
-  resolveTargetsTomlPath,
-  type BillingDomain,
-} from './targets.ts'
+import { loadTargetsConfig, resolveTargetsTomlPath } from './targets.ts'
 
 async function readOwnPackageVersion(): Promise<string | undefined> {
   try {
@@ -195,12 +197,12 @@ Commands:
   logs [--dir <home>] [--lines <n>]                               Print recent Board and supervisor logs
   stop [--dir <home>]                                             Stop the managed local Board cleanly
   init [--config <path>] [--force]                                Scaffold targets.toml with work/personal targets, aliases, and starter org policies
-  project add <pattern> --allowed <domains> --prefer <domain> [--workspace <path>] [--config <path>]
-                                                                  Add or update a [projects."..."] policy in targets.toml (and sync org policy to Board)
+  project add [<org/*|org/repo>] [--personal | --work | --both | --allowed <domains> --prefer <domain>] [--workspace <path>] [--config <path>]
+                                                                  Register the current Git repo (or pattern) in targets.toml; inherits synced Board billing rules on additional machines
   targets [--config <path>]                                       List configured targets, aliases, and project policies from targets.toml
   worker --target <name> [--channel <ch>] [--binary <path>]       Watch the Board and execute tasks for a target (gates on doctor before claiming)
-  delegate --project <p> --colleague <c> --summary <text|--summary-file path> [--assignment-id <id>] [--workspace-mode required|none|worktree] [--machine <id>] [--json]
-                                                                  Create a delegated assignment on the Board without needing MCP tools
+  delegate [<target> "<summary>"] [--project <p>] [--colleague <c>] [--summary <text>|--summary-file <path>] [--workspace-mode required|none|worktree] [--machine <id>] [--json]
+                                                                  Create a delegated assignment on the Board from the CLI (infers --project from Git origin)
   inspect [<threadId>] [--json | --port <port> --host <host>]     Inspect a delegation thread in the terminal, or serve the projected web inspector UI when no threadId is given
   review <threadId> --verdict <msgId> --decision accepted|rejected|needs_followup --notes <text> [--followup <text>] [--next-assignment-id <id>] [--json]
                                                                   Record an independent coordinator review on a Board verdict
@@ -855,78 +857,142 @@ async function main(): Promise<void> {
     }
     case 'project': {
       const sub = args[1]
-      const pattern = args[2]
-      if (sub !== 'add' || !pattern) {
+      if (sub !== 'add') {
         console.error(
-          'Usage: glade-board project add <org/*|org/repo> --allowed <work,personal> --prefer <work|personal> [--workspace <path>] [--config <path>]',
+          'Usage: glade-board project add [<org/*|org/repo>] [--personal | --work | --both | --allowed <work,personal> --prefer <work|personal>] [--workspace <path>] [--config <path>]',
         )
         process.exit(1)
       }
-      const allowedRaw = flagValue(args, '--allowed') ?? 'work'
-      const rawTokens = allowedRaw
-        .split(',')
-        .map((s) => s.trim())
-        .filter((s) => s.length > 0)
-      const allowedDomains = rawTokens.filter(
-        (s): s is BillingDomain => s === 'work' || s === 'personal',
-      )
+      const rawPositional = args[2]
+      const explicitPattern =
+        rawPositional && !rawPositional.startsWith('--')
+          ? rawPositional
+          : undefined
+      const cfgPath = flagValue(args, '--config')
+      const detectedGit = await detectGitProject()
+      let localPolicies: Awaited<
+        ReturnType<typeof loadTargetsConfig>
+      >['projects'] = []
+      try {
+        localPolicies = (await loadTargetsConfig(cfgPath)).projects
+      } catch {
+        // targets.toml may not exist yet; addProjectPolicy will scaffold it.
+      }
+      let boardPolicies: Awaited<ReturnType<typeof readBoardProjectPolicies>> =
+        []
+      const boardStatus = await localBoardStatus({
+        rootDir,
+        configPath: cfgPath,
+      }).catch(() => ({ running: false as const }))
+      if (boardStatus.running) {
+        try {
+          const { raw } = connectBoardAtUrl(boardStatus.url)
+          boardPolicies = await readBoardProjectPolicies(raw)
+        } catch {
+          // Best-effort read of synced policies.
+        }
+      }
+
+      let personalFlag = args.includes('--personal')
+      let workFlag = args.includes('--work')
+      let bothFlag = args.includes('--both')
+      const allowedFlag = flagValue(args, '--allowed')
+      const preferFlag = flagValue(args, '--prefer')
+      const explicitWorkspace = flagValue(args, '--workspace')
+
+      let resolved = resolveProjectAddArgs({
+        explicitPattern,
+        explicitWorkspace,
+        allowedFlag,
+        preferFlag,
+        personalFlag,
+        workFlag,
+        bothFlag,
+        detectedGit,
+        localPolicies,
+        boardPolicies,
+      })
+
       if (
-        allowedDomains.length === 0 ||
-        allowedDomains.length !== rawTokens.length
+        !resolved.ok &&
+        resolved.needsDomainChoice &&
+        process.stdin.isTTY &&
+        process.stderr.isTTY
       ) {
-        console.error(
-          `Invalid --allowed "${allowedRaw}": must be a comma-separated list of "work" and/or "personal".`,
-        )
+        const prompt = createInterface({
+          input: process.stdin,
+          output: process.stderr,
+        })
+        try {
+          const answer = (
+            await prompt.question(
+              `Billing domain for ${resolved.pattern} — [p]ersonal, [w]ork, or [b]oth [personal]: `,
+            )
+          )
+            .trim()
+            .toLowerCase()
+          if (answer === '' || answer === 'p' || answer === 'personal') {
+            personalFlag = true
+          } else if (answer === 'w' || answer === 'work') {
+            workFlag = true
+          } else if (answer === 'b' || answer === 'both') {
+            bothFlag = true
+          }
+        } finally {
+          prompt.close()
+        }
+        resolved = resolveProjectAddArgs({
+          explicitPattern,
+          explicitWorkspace,
+          allowedFlag,
+          preferFlag,
+          personalFlag,
+          workFlag,
+          bothFlag,
+          detectedGit,
+          localPolicies,
+          boardPolicies,
+        })
+      }
+
+      if (!resolved.ok) {
+        console.error(resolved.message)
         process.exit(1)
       }
-      const preferRaw = flagValue(args, '--prefer')
-      const preferDomain: BillingDomain =
-        preferRaw === undefined
-          ? allowedDomains[0]!
-          : preferRaw === 'personal' || preferRaw === 'work'
-            ? preferRaw
-            : (() => {
-                console.error(
-                  `Invalid --prefer "${preferRaw}": must be "work" or "personal".`,
-                )
-                process.exit(1)
-              })()
-      if (!allowedDomains.includes(preferDomain)) {
-        console.error(
-          `Invalid --prefer "${preferDomain}": must be included in --allowed (${allowedDomains.join(',')}).`,
-        )
-        process.exit(1)
-      }
+
       const localOnly = args.includes('--local-only')
       const updatedPath = await addProjectPolicy({
-        configPath: flagValue(args, '--config'),
-        pattern,
-        allowedDomains,
-        preferDomain,
-        workspace: flagValue(args, '--workspace'),
+        configPath: cfgPath,
+        pattern: resolved.pattern,
+        allowedDomains: resolved.allowedDomains,
+        preferDomain: resolved.preferDomain,
+        workspace: resolved.workspace,
       })
       let syncedToBoard = false
-      if (!localOnly) {
+      if (!localOnly && resolved.shouldSyncPolicy && boardStatus.running) {
         try {
-          const status = await localBoardStatus({
-            rootDir,
-            configPath: flagValue(args, '--config'),
+          const { raw } = connectBoardAtUrl(boardStatus.url)
+          await publishBoardProjectPolicy(raw, {
+            pattern: resolved.pattern,
+            allowedDomains: resolved.allowedDomains,
+            preferDomain: resolved.preferDomain,
           })
-          if (status.running) {
-            const { raw } = connectBoardAtUrl(status.url)
-            await publishBoardProjectPolicy(raw, {
-              pattern,
-              allowedDomains,
-              preferDomain,
-            })
-            syncedToBoard = true
-          }
+          syncedToBoard = true
         } catch {
           // Best-effort sync; local targets.toml is already updated.
         }
       }
+      const sourceNote =
+        resolved.billingSource === 'board'
+          ? ' · inherited policy from Board'
+          : syncedToBoard
+            ? ' · synced to Board'
+            : ''
+      const workspaceNote = resolved.workspace
+        ? ` · workspace=${displayPath(resolved.workspace)}`
+        : ''
       console.log(
-        `Updated [projects."${pattern}"] in ${updatedPath} (allowed=${allowedDomains.join(',')}, prefer=${preferDomain})${syncedToBoard ? ' · synced to Board' : ''}`,
+        `Registered ${resolved.pattern} in ${displayPath(updatedPath)} (allowed=${resolved.allowedDomains.join(',')}, prefer=${resolved.preferDomain}${workspaceNote})${sourceNote}`,
       )
       break
     }
@@ -1016,15 +1082,18 @@ async function main(): Promise<void> {
       break
     }
     case 'delegate': {
-      const project = flagValue(args, '--project')
-      const colleague = flagValue(args, '--colleague')
-      const summaryFile = flagValue(args, '--summary-file')
-      const summary = summaryFile
-        ? await readFile(summaryFile, 'utf8')
-        : flagValue(args, '--summary')
+      const detectedGit = flagValue(args, '--project')
+        ? null
+        : await detectGitProject()
+      const parsed = parseDelegateCliArgs(args.slice(1), detectedGit?.project)
+      const project = parsed.project
+      const colleague = parsed.colleague
+      const summary = parsed.summaryFile
+        ? await readFile(parsed.summaryFile, 'utf8')
+        : parsed.summary
       if (!project || !colleague || !summary) {
         console.error(
-          'Usage: glade-board delegate --project <org/repo> --colleague <name> (--summary <text> | --summary-file <path>) [--workspace <path>] [--workspace-mode required|none|worktree] [--revision <oid>] [--machine <id>] [--json]',
+          'Usage: glade-board delegate [<target> "<summary>"] [--project <org/repo>] [--colleague <name>] [--summary <text> | --summary-file <path>] [--workspace <path>] [--workspace-mode required|none|worktree] [--revision <oid>] [--machine <id>] [--json]',
         )
         process.exit(1)
       }
