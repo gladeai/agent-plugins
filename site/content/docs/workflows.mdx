@@ -58,7 +58,7 @@ glade-board review THREAD_ID \
   --notes "Checked all three edge cases against Windows path semantics."
 ```
 
-- `accepted` settles a `completed_turn` as completed without pushing anything to GitHub (accepting a `failed` or `interrupted` turn fails closed).
+- `accepted` settles a `completed_turn` as completed without pushing anything to GitHub (the coordinator refuses to accept a `failed` or `interrupted` turn).
 - `rejected` settles the task as failed and preserves your notes on the thread.
 - `needs_followup` appends Round 2 onto the same thread instead of opening a new one:
 

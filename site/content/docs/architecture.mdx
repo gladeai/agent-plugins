@@ -1,6 +1,6 @@
 ---
 title: Architecture & Invariants
-description: Trust boundaries, fail-closed billing, lease fencing, replay protection, self-update security, and Windows Codex notes.
+description: Trust boundaries, strict billing rules, lease fencing, replay protection, self-update security, and host runtime constraints.
 ---
 
 `glade-board` splits responsibility across three roles: the **coordinator** decides what to ask for, [▲ board](https://vercel.com/docs/board) holds the shared record and arbitrates task leases, and the **worker** decides whether and where it is allowed to run. Machines never accept inbound connections from each other.
@@ -15,7 +15,7 @@ description: Trust boundaries, fail-closed billing, lease fencing, replay protec
 
 Each supervisor periodically re-probes `agent-delegation doctor` and refreshes its heartbeat on `delegation/workers` (5-minute default TTL). If a laptop sleeps, it ages out of the ready list without losing any thread history. Presence helps you pick a live destination; leases enforce who actually owns a task.
 
-## Fail-closed billing and constraints
+## Strict billing and constraint checks
 
 A role alias like `reviewer` only resolves when the project matches a `[projects.*]` rule (exact repo name first, then longest wildcard prefix). `prefer_domain` picks between allowed domains and can never widen `allowed_domains`. An explicit `domain = "work" | "personal"` on a target always overrides a `work-` or `personal-` name prefix.
 
@@ -74,7 +74,7 @@ If a worker uses a plugin with `SessionStart` hooks, grant hook trust once inter
 
 Local `glade-board update` runs `npm install --ignore-scripts` into a staged sibling directory from `$HOME` (with `npm_config_ignore_scripts=true`), verifies package name, version, and non-symlink CLI entrypoints before promotion, flips `current.json` and the launcher atomically, refreshes `agent-delegation` to the new package's pin, keeps 3 versions on disk for rollback, and restarts (or migrates) the login service.
 
-Remote `glade-board fleet update` directives (`glade.fleet-update@1` on `delegation/control`) reuse that same local installer and add four fail-closed checks before touching `npm`:
+Remote `glade-board fleet update` directives (`glade.fleet-update@1` on `delegation/control`) reuse that same local installer and enforce four checks before touching `npm` (rejecting the directive if any check fails):
 
 - **Owner principal only:** Verifies server-attested `msg.by.principal === (await board.me()).principal` and requires an authenticated `person` principal.
 - **No agent-profile lateral movement:** Rejects control frames posted through `board.as(<profile>)` (`msg.by.profile !== null`), synced from external platforms (`msg.from !== null`), or edited after posting (`msg.editedAt !== null`), so a prompt-injected worker running under your Vercel login cannot push updates to your other machines.

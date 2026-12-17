@@ -29,6 +29,6 @@ Delegation is split across four open-source components:
 
 ## Relationship to `@gladeai/agent-plugins`
 
-The browser-safe [`@gladeai/agent-plugins`](https://github.com/gladeai/agent-plugins/tree/main/packages/agent-plugins) core defines the portable contracts underneath: `/board` defines `BoardHandle` and typed protocol reduction, and `/collaboration` defines the `glade.*@1` schemas and fail-closed guards. `@gladeai/agent-plugins-board` projects those contracts onto `@vercel/board` and runs the local daemon. You do not need to write a plugin to use `glade-board`.
+The browser-safe [`@gladeai/agent-plugins`](https://github.com/gladeai/agent-plugins/tree/main/packages/agent-plugins) core defines the portable contracts underneath: `/board` defines `BoardHandle` and typed protocol reduction, and `/collaboration` defines the `glade.*@1` schemas and dispatch/review guards. `@gladeai/agent-plugins-board` projects those contracts onto `@vercel/board` and runs the local daemon. You do not need to write a plugin to use `glade-board`.
 
 Next: [Getting Started](/docs/setup) to install and connect your first machine.
