@@ -6,25 +6,20 @@ description: Send a bounded brief, inspect the verdict and diff, and settle or c
 
 One **thread** tracks a piece of work across all of its review rounds. Each round adds a new **assignment**, and each worker run records its own delivery and verdict messages. Keep two IDs straight: the **thread ID** identifies the task for `inspect` and `review`, while the **verdict message ID** pins the exact turn you are accepting, rejecting, or following up on.
 
-## Sending a first task
+## Sending a task from the CLI
 
-Run `glade-board status --verbose` to see which colleagues and machines are currently ready. To test the round-trip without needing a repository checkout on the worker, start with `--workspace-mode none` (which runs in an empty scratch directory):
+In everyday use your editor's agent creates and reviews threads over MCP, so you rarely need to type `glade-board delegate` by hand. From a terminal (for testing, scripting, or quick one-off asks inside a registered Git repo), you can pass a target and prompt directly:
 
 ```sh
-glade-board delegate \
-  --project example/app \
-  --colleague personal-codex \
-  --machine win:WORKSTATION \
-  --workspace-mode none \
-  --summary "Propose three Windows path edge cases with inputs and expected outputs."
+glade-board delegate personal-codex "Propose three Windows path edge cases with inputs and expected outputs." --workspace-mode none
 ```
 
-`delegate` prints the thread ID, assignment ID, and channel and returns right away. You can pass a role alias like `reviewer` instead of a concrete target name whenever the project's billing policy allows it, or omit `--machine` to let any healthy machine serving that target pick it up.
+`delegate` detects `--project` from Git `origin`, prints the thread ID, assignment ID, and channel, and returns right away. Pass a role alias like `reviewer` instead of a concrete target name whenever the project's billing policy allows it, or add `--machine win:WORKSTATION` to pin a specific machine.
 
 When scripting or sending longer briefs:
 
 - **Use `--summary-file brief.txt`** for multiline prompts so shell quoting does not mangle code blocks. Write explicit acceptance criteria; everything in the brief is visible to thread readers.
-- **Pass a stable `--assignment-id`** if a script or wrapper might retry the command. Reusing the same ID deduplicates retries; minting a new ID starts new work.
+- **Pass `--project org/repo`** explicitly when running outside a Git checkout, and pass a stable `--assignment-id` if a script might retry the command.
 - **Pick the right workspace mode:** `--workspace-mode required` (the default) runs directly in the worker's checkout, which is fine for read-only analysis; for code edits, use [`--workspace-mode worktree`](/docs/worktrees). Do not pass `--workspace` across machines, so the destination worker resolves its own path from `targets.toml`.
 
 ## Inspecting a thread
@@ -78,10 +73,11 @@ When a task cannot safely proceed automatically, the worker places it in `blocke
 | `missing_workspace` | No eligible machine had the configured local checkout for this project. Configure the checkout on the worker, then run `glade-board unblock THREAD_ID`. |
 | `needs_reconciliation` | An earlier attempt reached `started` or `sent_unanswered` without a terminal verdict, so `replay: 'never'` refused blind re-dispatch. Check the host's local conversation/run directory before deciding whether to settle or start a fresh assignment. |
 
-For example, after adding the missing Windows checkout mapping:
+For example, after registering the missing checkout on the Windows worker:
 
 ```powershell
-glade-board project add example/app --allowed personal --prefer personal --workspace 'C:\projects\app'
+cd C:\projects\app
+glade-board project add
 glade-board unblock THREAD_ID
 glade-board inspect THREAD_ID
 ```

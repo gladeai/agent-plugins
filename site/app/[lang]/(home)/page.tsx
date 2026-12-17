@@ -27,9 +27,12 @@ export default function Home() {
           <p className="mt-6 max-w-xl text-base leading-7 text-gray-900 sm:text-lg sm:leading-8">
             Send a task from your editor or terminal to Claude Code, Codex, Antigravity, or VS Code
             on the same machine or across macOS, Linux, and Windows over{' '}
-            <a href="https://vercel.com/docs/board">▲ board</a>. Every agent runs in its own
-            checkout under its own account, keeps multi-round reviews on one thread, and returns
-            work you can inspect in your own Git repo before deciding what to merge or push.
+            <a href="https://vercel.com/docs/board">▲ board</a>.
+          </p>
+          <p className="mt-3 max-w-xl text-base leading-7 text-gray-900 sm:text-lg sm:leading-8">
+            Every agent runs in its own checkout under its own account, keeps multi-round reviews on
+            one thread, and returns work you can inspect in your own Git repo before deciding what to
+            merge or push.
           </p>
           <SetupCommand />
           <div className="mt-5 flex flex-wrap items-center gap-3 text-sm font-medium">
@@ -59,9 +62,9 @@ export default function Home() {
         </h2>
         <p className="max-w-2xl">
           Everything runs through <a href="https://vercel.com/docs/board">▲ board</a>: a local
-          board on one machine, or your Vercel team&apos;s hosted board across macOS, Linux, and
-          Windows. Each machine reports which local agents are ready to take work and maps project
-          names to its own checkouts and logins.
+          board on one machine, or a hosted board through your Vercel account (nothing to deploy) to
+          work across macOS, Linux, and Windows. Each machine reports which local agents are ready
+          to take work and maps project names to its own checkouts and logins.
         </p>
         <Topology />
       </section>

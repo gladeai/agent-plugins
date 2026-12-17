@@ -16,7 +16,18 @@
 
   h1, h2, h3, h4 { text-wrap: balance; }
   p, li { text-wrap: pretty; }
-  :not(pre) > code { overflow-wrap: anywhere; }
+  :not(pre) > code {
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+  @media (min-width: 640px) {
+    :not(pre) > code:not([data-allow-wrap]) {
+      white-space: nowrap;
+    }
+  }
+  .inline-code {
+    @apply rounded border border-gray-alpha-300 bg-gray-100 px-1.5 py-0.5 font-mono text-[0.88em] text-gray-1000;
+  }
 }
 
 a[href='https://vercel.com/docs/board'] {

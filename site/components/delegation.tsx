@@ -1,9 +1,13 @@
 'use client'
 
 import { ArrowRight, Check, Copy, Files, GitBranch, Laptop, Monitor, Terminal } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 
 const setup = 'npx -y @gladeai/agent-plugins-board@latest setup'
+
+function Code({ children }: { children: ReactNode }) {
+  return <code className="inline-code">{children}</code>
+}
 
 export function SetupCommand() {
   const [status, setStatus] = useState('')
@@ -34,13 +38,22 @@ export function SetupCommand() {
   )
 }
 
-const scenarios = [
+interface Scenario {
+  label: string
+  start: { icon: typeof Laptop; location: string; title: string; detail: string }
+  hub: string
+  message: string
+  end: { icon: typeof Laptop; location: string; title: string; detail: string }
+  note: ReactNode
+}
+
+const scenarios: Scenario[] = [
   {
     label: 'Single Machine',
     start: {
       icon: Laptop,
       location: 'Mac · coordinator',
-      title: 'Delegate via CLI or MCP',
+      title: 'Delegate via MCP or CLI',
       detail: 'Resolves billing policy and posts the brief',
     },
     hub: 'Local board (SQLite)',
@@ -51,7 +64,13 @@ const scenarios = [
       title: 'Claim and run locally',
       detail: 'Uses local target profile and checkout',
     },
-    note: 'Coordinate multiple local agents (for example, delegating from VS Code to Claude Code, Codex, or Antigravity) over a local board backed by SQLite, with the same thread history, billing rules, and worktree diffs.',
+    note: (
+      <>
+        Coordinate multiple local agents (for example, delegating from VS Code to Claude Code,
+        Codex, or Antigravity) over a local board backed by SQLite, with the same thread history,
+        billing rules, and worktree diffs.
+      </>
+    ),
   },
   {
     label: 'Cross-Machine',
@@ -61,7 +80,7 @@ const scenarios = [
       title: 'Send a brief',
       detail: 'Project name, target alias, optional machine pin',
     },
-    hub: 'Hosted board (Vercel team)',
+    hub: 'Hosted board (Vercel)',
     message: 'fenced lease + presence heartbeat',
     end: {
       icon: Monitor,
@@ -69,7 +88,13 @@ const scenarios = [
       title: 'Run in local checkout',
       detail: 'Uses local checkout, host login, and policy checks',
     },
-    note: 'Send work in any direction across macOS, Linux, and Windows over your Vercel team board. Name the logical project (like example/app), and the destination worker resolves its own local path and host login automatically.',
+    note: (
+      <>
+        Send work in any direction across macOS, Linux, and Windows over a hosted board on Vercel.
+        Name the logical project (like <Code>example/app</Code>), and the destination worker
+        resolves its own local checkout path and host login automatically.
+      </>
+    ),
   },
   {
     label: 'Worktree Handoff',
@@ -87,16 +112,17 @@ const scenarios = [
       title: 'fetch → inspect → publish',
       detail: 'Imports into refs/glade/<thread>/r1',
     },
-    note: 'The worker edits an isolated checkout and attaches the diff as a verified thin Git bundle. Run glade-board fetch to inspect it in a local ref, and glade-board publish when you are ready to push a branch or open a PR.',
+    note: (
+      <>
+        The worker edits an isolated checkout and attaches the diff as a verified thin Git bundle.
+        Run <Code>glade-board fetch</Code> to inspect it in a local ref, and{' '}
+        <Code>glade-board publish</Code> when you are ready to push a branch or open a PR.
+      </>
+    ),
   },
 ]
 
-function Machine({
-  icon: Icon,
-  location,
-  title,
-  detail,
-}: (typeof scenarios)[number]['start']) {
+function Machine({ icon: Icon, location, title, detail }: Scenario['start']) {
   return (
     <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-gray-alpha-500 bg-background-200 p-5 text-center">
       <div className="mb-2 flex items-center gap-2 font-mono text-xs text-gray-900">
@@ -164,7 +190,15 @@ export function Topology() {
   )
 }
 
-const frames = [
+interface Frame {
+  kind: string
+  actor: string
+  state: string
+  data: Record<string, unknown>
+  note: ReactNode
+}
+
+const frames: Frame[] = [
   {
     kind: 'assignment',
     actor: 'Coordinator',
@@ -176,7 +210,13 @@ const frames = [
       brief: { summary: 'Fix path separator handling in src/paths.ts on Windows.' },
       reviewPolicy: 'independent_review',
     },
-    note: 'The coordinator pins win:WORKSTATION and asks for an isolated worktree. It sends only the logical project name. The Windows worker resolves its own checkout path from targets.toml.',
+    note: (
+      <>
+        The coordinator pins <Code>win:WORKSTATION</Code> and asks for an isolated worktree. It
+        sends only the logical project name. The Windows worker resolves its own checkout path from{' '}
+        <Code>targets.toml</Code>.
+      </>
+    ),
   },
   {
     kind: 'delivery',
@@ -188,7 +228,13 @@ const frames = [
       transportState: 'started',
       attested: { machine: 'win:WORKSTATION', host: 'codex', capabilities: { steering: false } },
     },
-    note: 'Written right before launching the model. If the machine crashes or loses its lease after this point, another worker sees started and holds the task in needs_reconciliation instead of re-sending the prompt.',
+    note: (
+      <>
+        Written right before launching the model. If the machine crashes or loses its lease after
+        this point, another worker sees <Code>started</Code> and holds the task in{' '}
+        <Code>needs_reconciliation</Code> instead of re-sending the prompt.
+      </>
+    ),
   },
   {
     kind: 'verdict',
@@ -207,7 +253,14 @@ const frames = [
         files: ['src/paths.ts'],
       },
     },
-    note: 'The turn finished, attached a thin Git bundle (bundle-1) to the verdict reply (msg-3), and placed an awaiting_review hold on the task. A completed turn establishes that the agent stopped; you still fetch and read the diff before settling.',
+    note: (
+      <>
+        The turn finished, attached a thin Git bundle (<Code>bundle-1</Code>) to the verdict reply (
+        <Code>msg-3</Code>), and placed an <Code>awaiting_review</Code> hold on the task. A
+        completed turn establishes that the agent stopped; you still fetch and read the diff before
+        settling.
+      </>
+    ),
   },
   {
     kind: 'review',
@@ -220,7 +273,13 @@ const frames = [
       decision: 'accepted',
       notes: 'Verified the diff and ran the Windows path tests.',
     },
-    note: 'Accepting settles the task so you can publish on your own schedule. Choosing needs_followup appends Round 2 onto the same thread, pinned to the worker that already holds the conversation.',
+    note: (
+      <>
+        Accepting settles the task so you can publish on your own schedule. Choosing{' '}
+        <Code>needs_followup</Code> appends Round 2 onto the same thread, pinned to the worker that
+        already holds the conversation.
+      </>
+    ),
   },
 ]
 

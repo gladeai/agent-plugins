@@ -1,9 +1,9 @@
 ---
 title: Getting Started
-description: Run setup, add a repository, and delegate your first task in a few minutes.
+description: Run setup, connect MCP to your editor, register a repository, and start delegating.
 ---
 
-You only need **Node.js 24 or later**, Git, and at least one coding agent CLI you already use (Claude Code, Codex, Antigravity `agy`, or VS Code).
+You only need **Node.js 24 or later**, Git, and at least one coding agent you already use (Claude Code, Codex, Antigravity, or VS Code).
 
 ## 1. Run setup
 
@@ -11,63 +11,28 @@ You only need **Node.js 24 or later**, Git, and at least one coding agent CLI yo
 npx -y @gladeai/agent-plugins-board@latest setup
 ```
 
-`setup` installs a managed `glade-board` command on your `PATH`, downloads the `agent-delegation` runner, creates a starter `targets.toml`, connects to your Vercel team's [▲ board](https://vercel.com/docs/board) (or prompts you to sign in; pass `--local` to use a local board on one machine instead), starts the background login service, and prints which local agents came online.
+`setup` installs `glade-board` on your `PATH`, downloads the `agent-delegation` runner, creates a starter `targets.toml`, connects to a hosted [▲ board](https://vercel.com/docs/board) through your Vercel account (nothing to deploy; pass `--local` for a local-only board on one machine), starts the background login service, and reports which local agents came online.
 
 > **Linux:** `setup` installs the managed CLI and runner, then prints the `glade-board up` command to supervise with `systemd` or your preferred process manager.
 
 Check what came online (on Windows, open a fresh terminal first so the updated `PATH` takes effect):
 
-```sh
-glade-board status
+```text
+$ glade-board status
+
+  ✓ glade-board · connected to example-team
+    https://vercel.com/example-team/~/board
+
+  Colleagues
+    Work      reviewer           (Mac)
+    Personal  claude             (Mac, Studio)
+              codex              (Studio)
+              gemini             (Mac, Studio)
 ```
 
-## 2. Register a project
+## 2. Connect your editor via MCP
 
-Inside a repository you want to delegate work for, register its billing domain (`work`, `personal`, or both) and local checkout path:
-
-```sh
-glade-board project add example/app --allowed personal --prefer personal --workspace "$PWD"
-```
-
-This writes the entry to your local `targets.toml` and syncs the billing rule (never your local path) to the Board so any other machine you connect inherits the same guardrails.
-
-## 3. Delegate a task
-
-Pick any ready target shown by `glade-board status` (such as `personal-claude`, `personal-codex`, or an alias like `reviewer`) and send a quick test:
-
-```sh
-glade-board delegate \
-  --project example/app \
-  --colleague personal-codex \
-  --workspace-mode none \
-  --summary "Propose three Windows path edge cases with inputs and expected outputs."
-```
-
-Inspect the result with the thread ID it prints:
-
-```sh
-glade-board inspect THREAD_ID
-```
-
-From here, see [Delegating & Reviewing](/docs/workflows) for multi-round reviews and [Isolated Worktrees & Checkpoints](/docs/worktrees) for delegating code edits.
-
----
-
-## Adding another machine
-
-To connect a second machine (such as a Windows or Linux workstation), run the same setup against the same team slug and register that machine's local checkout path:
-
-```powershell
-npx -y @gladeai/agent-plugins-board@latest setup --team example-team --name Studio
-glade-board project add example/app --allowed personal --prefer personal --workspace 'C:\projects\app'
-glade-board status --verbose
-```
-
-Run `glade-board status --verbose` on either machine to see both machines and their ready targets. When pinning `delegate --machine`, pass the stable machine ID (derived from OS and hostname, such as `win:WORKSTATION`) shown in verbose output rather than the `--name` label.
-
-## Using MCP from your editor
-
-Any stdio MCP client (Cursor, Claude Code, Antigravity, VS Code) can call `glade-board` directly by registering `glade-board mcp`:
+Most day-to-day delegation happens straight from your coding agent, not by hand-typing CLI flags. Register `glade-board mcp` in any stdio MCP client (Cursor, Claude Code, Antigravity, VS Code):
 
 ```json
 {
@@ -77,11 +42,47 @@ Any stdio MCP client (Cursor, Claude Code, Antigravity, VS Code) can call `glade
 }
 ```
 
-That exposes `board_list_colleagues`, `board_delegate`, `board_list_threads`, `board_inspect`, and `board_review`. Git operations (`fetch`, `publish`) and `unblock` stay on the CLI.
+Your editor's agent now has `board_list_colleagues`, `board_delegate`, `board_list_threads`, `board_inspect`, and `board_review`. You can ask it things like *"delegate a Windows path-handling check for this repo to Codex on my Windows machine"* and it handles thread creation, polling, and review.
+
+## 3. Register a repository
+
+Inside a Git checkout you want agents to work on, run one command to register its billing domain (`--personal`, `--work`, or `--both`):
+
+```sh
+cd /projects/app
+glade-board project add --personal
+```
+
+`project add` detects `org/repo` from Git `origin`, records your local checkout path, and syncs the billing rule (never your local path) to the Board so any other machine you connect inherits it automatically.
+
+---
+
+## Adding another machine
+
+Run setup on your second machine (such as a Windows or Linux workstation), then register the same repository inside its checkout:
+
+```powershell
+npx -y @gladeai/agent-plugins-board@latest setup
+cd C:\projects\app
+glade-board project add
+```
+
+Because the repo's billing rule is already synced on the Board, `glade-board project add` needs no flags on the second machine—it inherits the billing policy and records that machine's local checkout path.
+
+## Trying a quick test from the CLI
+
+In normal use your editor's agent calls `glade-board` over MCP, so you won't type `delegate` commands by hand. To poke around from a terminal anyway, you can pass a target and prompt directly inside a registered repo:
+
+```sh
+glade-board delegate personal-codex "Propose three Windows path edge cases" --workspace-mode none
+glade-board inspect THREAD_ID
+```
+
+See [Delegating & Reviewing](/docs/workflows) for the full review loop and [Isolated Worktrees & Checkpoints](/docs/worktrees) for delegating code edits.
 
 ## Customizing targets and hosts
 
-`setup` scaffolds a starter `targets.toml` (`~/.config/agent-delegation/targets.toml` on macOS/Linux, `%APPDATA%\agent-delegation\targets.toml` on Windows) with standard work and personal targets plus role aliases like `reviewer`. Edit it whenever you want to change models, add profiles, or configure VS Code AHP:
+`setup` scaffolds a starter `targets.toml` under `~/.config/agent-delegation/` on macOS/Linux (or `%APPDATA%\agent-delegation\` on Windows) with standard work and personal targets plus role aliases like `reviewer`. Edit it whenever you want to change models, add profiles, or point at a specific VS Code profile:
 
 ```toml
 [targets.personal-codex]
@@ -101,9 +102,9 @@ workspace = "/projects/app"
 
 | Backend | What to check if a target shows degraded |
 | --- | --- |
-| `ahp` | VS Code is open with the intended profile, `code` is on `PATH` (on macOS, install the shell command from VS Code's Command Palette and re-run `setup`), and `code agent --help` lists `ps` and `endpoints`. |
+| `ahp` (VS Code) | VS Code is open with the intended profile, `code` is on `PATH` (on macOS, install the shell command from VS Code's Command Palette and re-run `setup`), and `code agent --help` lists `ps` and `endpoints`. |
 | `claude` | `claude` is on `PATH` and signed into the account that should pay for turns. |
-| `google` | Antigravity CLI (`agy`) is on `PATH` and the configured model appears in `agy models`. |
+| `google` | Antigravity is installed and signed in, and the configured model is available. |
 | `codex` | `codex` is signed in with access to the model. On Windows, put `codex.exe` ahead of `.cmd` shims (`where.exe codex`) and see [Windows Codex notes](/docs/architecture#windows-codex). |
 
 Keep `targets.toml` local and out of Git. Pass `--config <path>` or set `AGENT_DELEGATION_CONFIG` to override its location.
@@ -122,6 +123,6 @@ Or roll an update out to every machine connected to your hosted [▲ board](http
 glade-board fleet update --wait
 ```
 
-Pass `--version <x.y.z>` to pin an exact release, `--machine <id-or-name>` to target specific machines, or `--allow-downgrade` on local `update` to roll back. See [Architecture & Invariants](/docs/architecture#managed-self-update--fleet-trust-boundaries) for how the managed install prefix (`~/.local/share/glade-board/versions/` / `%LOCALAPPDATA%\glade-board\versions\`) and owner-authenticated fleet update checks work.
+Pass `--version <x.y.z>` to pin an exact release, `--machine <id-or-name>` to target specific machines, or `--allow-downgrade` on local `update` to roll back. See [Architecture & Invariants](/docs/architecture#managed-self-update--fleet-trust-boundaries) for how the managed install prefix and owner-authenticated fleet updates work.
 
 For troubleshooting, check `glade-board status --verbose` and `glade-board logs --lines 80`.

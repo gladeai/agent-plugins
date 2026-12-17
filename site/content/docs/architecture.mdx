@@ -51,7 +51,7 @@ Multiple targets on one machine often share a single VS Code Agent Host Protocol
 
 ## Managed self-update & fleet trust boundaries
 
-`glade-board setup` creates a versioned managed install under `~/.local/share/glade-board/versions/<x.y.z>/` (`%LOCALAPPDATA%\glade-board\versions\<x.y.z>\` on Windows), records the active version in `current.json`, and writes a stable launcher shim (`~/.local/bin/glade-board` on POSIX, `%LOCALAPPDATA%\glade-board\bin\glade-board.cmd` added to your user `PATH` on Windows). Both macOS LaunchAgents (`com.gladeai.glade-board`) and Windows Scheduled Tasks (`GladeBoardSupervisor`) target that launcher rather than npm's `_npx` cache, so background workers survive cache eviction and Windows never hits `EBUSY` renaming an active directory.
+`glade-board setup` creates a versioned managed install under `~/.local/share/glade-board/` (`%LOCALAPPDATA%\glade-board\` on Windows), records the active version in `current.json`, and writes a stable launcher shim (`~/.local/bin/glade-board` on POSIX, `%LOCALAPPDATA%\glade-board\bin\glade-board.cmd` added to your user `PATH` on Windows). Both macOS LaunchAgents (`com.gladeai.glade-board`) and Windows Scheduled Tasks (`GladeBoardSupervisor`) target that launcher rather than npm's `_npx` cache, so background workers survive cache eviction and Windows never hits `EBUSY` renaming an active directory.
 
 Local `glade-board update` runs `npm install --ignore-scripts` into a staged sibling directory, verifies package metadata and non-symlink CLI entrypoints, flips `current.json` and the launcher atomically, refreshes `agent-delegation` to the new package's pin, keeps 3 versions on disk for rollback, and restarts (or migrates) the login service.
 

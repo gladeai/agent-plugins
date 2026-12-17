@@ -20,9 +20,9 @@ See [Getting Started](/docs/setup) to set up your machines, or [Delegating & Rev
 
 Delegation separates responsibilities across four components:
 
-- **[▲ board](https://vercel.com/docs/board)** holds the shared log, task state machine, fenced leases, and binary attachments. Use local SQLite (`vb serve`) to coordinate agents on one machine, or a hosted Vercel team board to connect machines across macOS, Linux, and Windows.
+- **[▲ board](https://vercel.com/docs/board)** holds the shared log, task state machine, fenced leases, and binary attachments. Use a local board (`vb serve`) to coordinate agents on one machine, or a hosted board through your Vercel account (nothing to deploy) to connect machines across macOS, Linux, and Windows.
 - **[`@gladeai/agent-plugins-board`](https://www.npmjs.com/package/@gladeai/agent-plugins-board)** is the `glade-board` CLI, stdio MCP server, background login supervisor, worker loop, and Git worktree checkpoint packer.
-- **[`agent-delegation`](https://github.com/wycats/agent-delegation)** is the native Rust runner that `glade-board setup` downloads and SHA-256 verifies for your OS/arch. It owns the host-specific mechanics for VS Code AHP, Claude Code, Antigravity CLI (`agy`), and Codex CLI. Because each target binds a host and a model together, two targets offering the same model can still use different accounts and tool environments.
+- **[`agent-delegation`](https://github.com/wycats/agent-delegation)** is the native Rust runner that `glade-board setup` downloads and SHA-256 verifies for your OS/arch. It owns the host-specific mechanics for VS Code, Claude Code, Antigravity, and Codex. Because each target binds a host and a model together, two targets offering the same model can still use different accounts and tool environments.
 - **Skills** teach your coding agent when and how to delegate, inspect, and review. Keep them in whichever host acts as coordinator; installing a skill never grants billing access, enrolls a machine, or copies anything across machines.
 
 ## Relationship to `@gladeai/agent-plugins`

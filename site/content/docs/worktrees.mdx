@@ -10,13 +10,11 @@ When you delegate with `--workspace-mode worktree`, the worker never touches its
 Pass a committed revision that the destination worker can reach (from its local clone or `origin`):
 
 ```sh
-glade-board delegate \
-  --project example/app \
-  --colleague personal-codex \
+glade-board delegate personal-codex \
+  "Fix Windows path separator handling in src/paths.ts and report which tests you ran." \
   --machine win:WORKSTATION \
   --workspace-mode worktree \
-  --revision "$(git rev-parse HEAD)" \
-  --summary "Fix Windows path separator handling in src/paths.ts and report which tests you ran."
+  --revision "$(git rev-parse HEAD)"
 ```
 
 Over MCP, pass `workspaceMode: "worktree"` and `revision` to `board_delegate`.
