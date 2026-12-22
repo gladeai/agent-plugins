@@ -16,3 +16,4 @@ Hosts such as `vercel/eve` and editor extensions need to inspect skill names, de
 
 - How should conditionally prepared skills be distinguished from always-included skills in static metadata?
 - How does this pair with `defineFeature`'s `offered(ref)` capability filtering?
+- For unattended or scheduled hosts that pin a skill manifest digest on approval, how should manifest-diff re-approval interact with sandboxed runtimes that do not yet expose read-only or protected resource mounts (`protectResources`) to lock dynamic on-disk skill files to the approved digest?
