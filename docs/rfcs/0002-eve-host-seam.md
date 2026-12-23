@@ -1,8 +1,10 @@
 ---
-stage: proposal
+stage: withdrawn
 ---
 
 # RFC 0002: Mounting Portable Feature Plugins on Programmatic Eve
+
+> **Status: Withdrawn (stale basis).** The underlying `vercel/eve#7606` `defineHarness` v2 PR this proposal targeted was closed unmerged as `vercel/eve`'s programmatic kernel evolved, and the product-facing authoring contract has since moved to a higher-level host-neutral `defineRead` / `defineWrite` / `defineChange` DSL that lowers onto `@gladeai/agent-plugins/work`'s `WorkPlan` IR (see [ideas/host-neutral-change-dsl.md](ideas/host-neutral-change-dsl.md)). Kept here for historical context on the four host-seam observations surfaced during early prototyping (static requirement inspection, prompt-cacheable instruction sections, typed capability ports, and `uncertain` 4-state transport outcomes).
 
 ## Summary
 

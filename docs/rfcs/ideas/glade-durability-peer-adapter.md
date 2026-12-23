@@ -17,3 +17,4 @@ Now that `@gladeai/agent-plugins` stands on its own as a top-level package, dura
 ## Unresolved Questions
 
 - What is the minimal host interface `@gladeai/agent-plugins` should export so both reducer-based durable runtimes and Eve's `FencedActor` can execute the same `WorkPlan` without duplicating orchestration logic?
+- How should durable `ask` pause/resume lifecycles surface post-resume authority re-checks (re-verifying live policy and membership after a pause before dispatching a `replay: 'never'` write, and distinguishing requester vs. responder principals in multi-participant threads) without pushing host policy logic into plugins?
