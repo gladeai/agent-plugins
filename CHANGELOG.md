@@ -1,5 +1,20 @@
 # Changelog
 
+## Release (2026-12-23)
+
+
+
+#### :bug: Bug Fix
+* [#74](https://github.com/gladeai/agent-plugins/pull/74) fix(board): use root message ID for hosted Board fleet status threads ([@wycats](https://github.com/wycats))
+
+#### :house: Internal
+* [#79](https://github.com/gladeai/agent-plugins/pull/79) Capture durable-host and declared-skills Stage 0 invariants ([@wycats](https://github.com/wycats))
+* [#77](https://github.com/gladeai/agent-plugins/pull/77) docs(rfc): withdraw stale RFC 0002, remove moved board idea, and capture host-neutral change DSL ([@wycats](https://github.com/wycats))
+* [#76](https://github.com/gladeai/agent-plugins/pull/76) Remove glade-board coordinator, site, and Board RFCs extracted to gladeai/glade-board ([@wycats](https://github.com/wycats))
+
+#### Committers: 1
+- Yehuda Katz ([@wycats](https://github.com/wycats))
+
 ## Release (2026-12-17)
 
 * @gladeai/agent-plugins-board 0.15.1 (patch)

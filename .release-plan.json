@@ -2,20 +2,7 @@
   "solution": {
     "@gladeai/agent-plugins": {
       "oldVersion": "0.6.0"
-    },
-    "@gladeai/agent-plugins-board": {
-      "impact": "patch",
-      "oldVersion": "0.15.0",
-      "newVersion": "0.15.1",
-      "tagName": "latest",
-      "constraints": [
-        {
-          "impact": "patch",
-          "reason": "Appears in changelog section :bug: Bug Fix"
-        }
-      ],
-      "pkgJSONPath": "./packages/agent-plugins-board/package.json"
     }
   },
-  "description": "## Release (2026-12-17)\n\n* @gladeai/agent-plugins-board 0.15.1 (patch)\n\n#### :bug: Bug Fix\n* `@gladeai/agent-plugins-board`\n  * [#71](https://github.com/gladeai/agent-plugins/pull/71) fix(board): respect npm min-release-age policy across status, setup, update, and fleet ([@wycats](https://github.com/wycats))\n\n#### Committers: 1\n- Yehuda Katz ([@wycats](https://github.com/wycats))\n"
+  "description": "## Release (2026-12-23)\n\n\n\n#### :bug: Bug Fix\n* [#74](https://github.com/gladeai/agent-plugins/pull/74) fix(board): use root message ID for hosted Board fleet status threads ([@wycats](https://github.com/wycats))\n\n#### :house: Internal\n* [#79](https://github.com/gladeai/agent-plugins/pull/79) Capture durable-host and declared-skills Stage 0 invariants ([@wycats](https://github.com/wycats))\n* [#77](https://github.com/gladeai/agent-plugins/pull/77) docs(rfc): withdraw stale RFC 0002, remove moved board idea, and capture host-neutral change DSL ([@wycats](https://github.com/wycats))\n* [#76](https://github.com/gladeai/agent-plugins/pull/76) Remove glade-board coordinator, site, and Board RFCs extracted to gladeai/glade-board ([@wycats](https://github.com/wycats))\n\n#### Committers: 1\n- Yehuda Katz ([@wycats](https://github.com/wycats))\n"
 }
