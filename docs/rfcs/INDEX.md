@@ -4,7 +4,11 @@
 
 | Idea | Proposal | Accepted | Available | Recommended | Withdrawn |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 3 | 0 | 0 | 1 | 0 | 1 |
+| 2 | 1 | 0 | 1 | 0 | 1 |
+
+## Proposals (Stage 1)
+
+- [0003: Host-Neutral Change Authoring DSL (`defineRead` / `defineWrite` / `defineChange`)](0003-host-neutral-change-dsl.md)
 
 ## Available (Stage 3)
 
@@ -14,7 +18,6 @@
 
 - [Static Declared Skills Metadata (`declaredSkills`)](ideas/declared-skills-metadata.md)
 - [Durable Runtime Peer Host Adapter](ideas/glade-durability-peer-adapter.md)
-- [Host-Neutral Change Authoring DSL (`defineRead` / `defineWrite` / `defineChange`)](ideas/host-neutral-change-dsl.md)
 
 ## Withdrawn
 
