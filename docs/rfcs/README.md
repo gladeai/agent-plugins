@@ -16,9 +16,9 @@ ls docs/rfcs/ideas/
 Keep `@gladeai/agent-plugins` browser-safe (`node=[]`) and portable across editor hosts, programmatic `vercel/eve` hosts, and durable runtimes:
 
 1. [`0001-browser-safe-core`](0001-browser-safe-core.md) (`Stage 3: Available`) — Replaced Node `crypto`/`path`/`Buffer` in `.`, `./kit`, and `./work` with `@noble/hashes`, pure-TS POSIX path helpers, and `Uint8Array`/base64, guarded by `pnpm guard:browser`.
+2. [`0003-host-neutral-change-dsl`](0003-host-neutral-change-dsl.md) (`Stage 1: Proposal`) — Adds `defineRead`, `defineWrite`, `defineChange`, and `ActionDescription` to `@gladeai/agent-plugins/work`, lowering one pure three-pass `plan(observed, input)` onto `WorkPlan` with transport adapters such as `kitWrite` in `./kit`.
 
 Deferred to later epics (remaining in [`ideas/`](ideas/)):
-- [`host-neutral-change-dsl`](ideas/host-neutral-change-dsl.md)
 - [`declared-skills-metadata`](ideas/declared-skills-metadata.md)
 - [`glade-durability-peer-adapter`](ideas/glade-durability-peer-adapter.md)
 
